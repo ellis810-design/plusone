@@ -2,17 +2,55 @@
 
 import { usePathname, useRouter } from "next/navigation";
 
-const NAV_ITEMS = [
-  { id: "/", label: "Discover", icon: "🔍" },
-  { id: "/my-plus-ones", label: "My +1s", icon: "🎟️" },
-  { id: "/post", label: "", icon: "+" },
-  { id: "/messages", label: "Chat", icon: "💬" },
-  { id: "/profile", label: "Profile", icon: "👤" },
+const LEFT_ITEMS = [
+  { id: "/", label: "Feed", glyph: "✦" },
+  { id: "/my-plus-ones", label: "+1s", glyph: "✧" },
+];
+
+const RIGHT_ITEMS = [
+  { id: "/community", label: "Room", glyph: "◎" },
+  { id: "/profile", label: "Me", glyph: "◐" },
 ];
 
 export default function BottomNav() {
   const pathname = usePathname();
   const router = useRouter();
+
+  const renderItem = (item: { id: string; label: string; glyph: string }) => {
+    const isActive = pathname === item.id;
+    return (
+      <button
+        key={item.id}
+        onClick={() => router.push(item.id)}
+        className="bg-transparent border-none cursor-pointer flex flex-col items-center gap-1 transition-all duration-200"
+        style={{
+          opacity: isActive ? 1 : 0.55,
+          transform: isActive ? "translateY(-2px)" : "none",
+        }}
+      >
+        <span
+          className="text-[20px]"
+          style={{
+            color: isActive ? "#F5C242" : "#CCC",
+            textShadow: isActive
+              ? "0 0 12px rgba(245,194,66,0.65)"
+              : "none",
+          }}
+        >
+          {item.glyph}
+        </span>
+        <span
+          className="text-[10px] font-semibold tracking-wider"
+          style={{
+            color: isActive ? "#F5C242" : "#888",
+            fontFamily: "var(--font-body)",
+          }}
+        >
+          {item.label}
+        </span>
+      </button>
+    );
+  };
 
   return (
     <div
@@ -24,56 +62,30 @@ export default function BottomNav() {
         padding: "8px 16px 28px",
       }}
     >
-      {NAV_ITEMS.map((item) => {
-        if (item.id === "/post") {
-          return (
-            <button
-              key="post"
-              onClick={() => router.push("/post")}
-              className="cursor-pointer flex items-center justify-center transition-transform duration-200 hover:scale-110"
-              style={{
-                width: 56,
-                height: 56,
-                borderRadius: "50%",
-                background: "linear-gradient(135deg, #A855F7, #EC4899)",
-                border: "none",
-                color: "#fff",
-                fontSize: 28,
-                fontWeight: 700,
-                boxShadow: "0 4px 20px rgba(168,85,247,0.4)",
-                marginTop: -20,
-              }}
-            >
-              +
-            </button>
-          );
-        }
+      {LEFT_ITEMS.map(renderItem)}
 
-        const isActive = pathname === item.id;
+      <button
+        key="post"
+        onClick={() => router.push("/post")}
+        aria-label="Create"
+        className="cursor-pointer flex items-center justify-center transition-transform duration-200 hover:scale-110"
+        style={{
+          width: 56,
+          height: 56,
+          borderRadius: "50%",
+          background: "linear-gradient(135deg, #A855F7, #EC4899)",
+          border: "none",
+          color: "#fff",
+          fontSize: 28,
+          fontWeight: 700,
+          boxShadow: "0 4px 22px rgba(168,85,247,0.45)",
+          marginTop: -20,
+        }}
+      >
+        +
+      </button>
 
-        return (
-          <button
-            key={item.id}
-            onClick={() => router.push(item.id)}
-            className="bg-transparent border-none cursor-pointer flex flex-col items-center gap-1 transition-all duration-200"
-            style={{
-              opacity: isActive ? 1 : 0.5,
-              transform: isActive ? "translateY(-2px)" : "none",
-            }}
-          >
-            <span className="text-[22px]">{item.icon}</span>
-            <span
-              className="text-[10px] font-semibold tracking-wider"
-              style={{
-                color: isActive ? "#A855F7" : "#888",
-                fontFamily: "var(--font-body)",
-              }}
-            >
-              {item.label}
-            </span>
-          </button>
-        );
-      })}
+      {RIGHT_ITEMS.map(renderItem)}
     </div>
   );
 }

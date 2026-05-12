@@ -35,3 +35,56 @@ export const VIBE_OPTIONS = [
   "🏀 Courtside",
   "🔥 Sold Out",
 ] as const;
+
+// ---- PlusOne brand vocabulary (load-bearing) ----
+
+export const ENDORSEMENTS = [
+  {
+    id: "graces",
+    label: "Graces",
+    glyph: "✦",
+    color: "#F0C97A",
+    blurb: "Good social graces",
+  },
+  {
+    id: "aura",
+    label: "Aura",
+    glyph: "◎",
+    color: "#A855F7",
+    blurb: "Elevated the environment",
+  },
+  {
+    id: "echoes",
+    label: "Echoes",
+    glyph: "◐",
+    color: "#06B6D4",
+    blurb: "Left a lasting impression",
+  },
+] as const;
+
+export type EndorsementId = (typeof ENDORSEMENTS)[number]["id"];
+
+// Sparks earning rules (v1). Source of truth for sparks_ledger writes.
+export const SPARKS_RULES = {
+  endorsement_each: 25,        // per-endorsement bonus on top of awarded sparks
+  community_post: 5,
+  community_like_received: 1,
+  community_comment: 2,
+  event_attended: 50,
+  event_hosted: 25,
+  review_max: 100,             // cap on reviewer-awarded sparks per event
+} as const;
+
+// Boost pricing (cents). Day-10 Stripe products will match these.
+export const PRICING = {
+  boost_3_day_cents: 999,      // $9.99 for the 3-day boost
+  event_post_cents: 2900,      // $29 for a paid (host) event posting
+} as const;
+
+export const BOOST_DURATION_HOURS = 72;
+
+// Sparks jar capacity (visual). Hitting capacity unlocks the next
+// tier — different particle color, jar gradient, badge style.
+// Future tiers: 1000 → 5000 → 25000.
+// Tier rollout: deferred to post-launch.
+export const SPARKS_JAR_CAPACITY = 1000;
