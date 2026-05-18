@@ -81,7 +81,7 @@ export default function SparksCanvas({
       const color = boosted ? boostColor : baseColor;
 
       const particles = Array.from({ length: n }, () => {
-        const radius = (boosted ? 2.6 : 2.0) + Math.random() * 1.6;
+        const radius = (boosted ? 2.2 : 1.6) + Math.random() * 1.2;
         const body = Matter.Bodies.circle(
           Math.random() * w,
           Math.random() * h,
@@ -92,7 +92,9 @@ export default function SparksCanvas({
             frictionAir: mode === "profile" ? 0.012 : 0.02,
             render: {
               fillStyle: color,
-              opacity: 0.85,
+              // Per-body opacity halved so the ambient layer reads as
+              // a faint glow behind text rather than competing with it.
+              opacity: 0.4,
             },
           }
         );
@@ -150,6 +152,9 @@ export default function SparksCanvas({
         zIndex: 0,
         pointerEvents: "none",
         overflow: "hidden",
+        // Wrapper-level dim so the ambient sparks always sit behind
+        // foreground text without us having to fight per-pixel alpha.
+        opacity: 0.55,
       }}
     />
   );

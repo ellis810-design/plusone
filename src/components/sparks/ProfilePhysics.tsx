@@ -474,7 +474,10 @@ export default function ProfilePhysics({
         ctx2d.save();
         ctx2d.translate(0, -scrollY);
 
-        ctx2d.globalCompositeOperation = "lighter";
+        // "screen" blends additively but capped at 1 (unlike "lighter"
+        // which keeps stacking) so overlapping sparks never blow out to
+        // hot white in front of text.
+        ctx2d.globalCompositeOperation = "screen";
         for (const body of engine.world.bodies) {
           if (!isSpark(body)) continue;
           // Skip clearly off-screen for perf

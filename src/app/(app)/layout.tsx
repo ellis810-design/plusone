@@ -17,7 +17,7 @@ export default function AppLayout({
           color: "#FFFFFF",
         }}
       >
-        <SparksCanvas count={28} mode="ambient" />
+        <SparksCanvas count={18} mode="ambient" />
         <div className="relative z-[1] pb-[100px]">{children}</div>
         <BottomNav />
       </div>

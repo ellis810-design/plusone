@@ -22,7 +22,7 @@ function getGlow(hue: number, brightness: number, radius: number): HTMLCanvasEle
   const cached = glowCache.get(key);
   if (cached) return cached;
 
-  const outer = radius * 6;
+  const outer = radius * 5;
   const size = Math.ceil(outer * 2);
   const off = document.createElement("canvas");
   off.width = size;
@@ -33,23 +33,25 @@ function getGlow(hue: number, brightness: number, radius: number): HTMLCanvasEle
   const cx = size / 2;
   const cy = size / 2;
 
-  // Outer halo
+  // Outer halo — alpha values lowered ~50% from v1 so sparks read as
+  // ambience rather than competing with foreground text.
   const halo = ctx.createRadialGradient(cx, cy, radius * 0.4, cx, cy, outer);
-  const a1 = Math.min(0.85, 0.55 * brightness);
+  const a1 = Math.min(0.45, 0.28 * brightness);
   halo.addColorStop(0, `hsla(${hue}, 95%, 70%, ${a1})`);
-  halo.addColorStop(0.45, `hsla(${hue}, 95%, 60%, ${a1 * 0.25})`);
+  halo.addColorStop(0.45, `hsla(${hue}, 95%, 60%, ${a1 * 0.22})`);
   halo.addColorStop(1, `hsla(${hue}, 95%, 60%, 0)`);
   ctx.fillStyle = halo;
   ctx.fillRect(0, 0, size, size);
 
-  // Core dot
+  // Core dot — dimmer center keeps the spark identifiable as a point
+  // without becoming a hot white blob in the additive blend.
   const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius * 1.2);
-  core.addColorStop(0, `hsla(${hue}, 100%, 92%, 1)`);
-  core.addColorStop(0.55, `hsla(${hue}, 100%, 70%, 0.95)`);
+  core.addColorStop(0, `hsla(${hue}, 100%, 88%, 0.75)`);
+  core.addColorStop(0.55, `hsla(${hue}, 100%, 65%, 0.55)`);
   core.addColorStop(1, `hsla(${hue}, 100%, 60%, 0)`);
   ctx.fillStyle = core;
   ctx.beginPath();
-  ctx.arc(cx, cy, radius * 1.4, 0, Math.PI * 2);
+  ctx.arc(cx, cy, radius * 1.3, 0, Math.PI * 2);
   ctx.fill();
 
   glowCache.set(key, off);
@@ -83,11 +85,12 @@ export function renderSpark(
     alpha = Math.max(0, 1 - elapsed / 240);
   }
 
-  // Trail dots
+  // Trail dots — halved alpha so the streak doesn't smear bright pixels
+  // over text behind the sparks.
   for (let i = 0; i < data.trail.length; i++) {
     const t = data.trail[i];
     const ageRatio = (now - t.t) / SPARK_TRAIL_MS;
-    const a = (1 - ageRatio) * 0.55 * alpha;
+    const a = (1 - ageRatio) * 0.3 * alpha;
     if (a <= 0.01) continue;
     ctx.globalAlpha = a;
     const glow = getGlow(data.hue, data.brightness * (1 - ageRatio * 0.7), data.radius * (1 - ageRatio * 0.3));
