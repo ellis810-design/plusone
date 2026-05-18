@@ -1,6 +1,10 @@
 -- PlusOne schema v2 (overhaul, 2026-05-11)
 -- Run in Supabase SQL editor. Drops existing app tables (no prod data).
+-- Source of truth: Supabase migrations 20260518030334_v2_sparks_overhaul
+-- + 20260518_v2_cleanup_legacy_and_pin_search_path (applied via MCP).
 
+-- Legacy v1 tables + functions referenced dropped tables.
+drop table if exists categories cascade;
 drop table if exists dm_messages cascade;
 drop table if exists dm_threads cascade;
 drop table if exists post_comments cascade;
@@ -15,6 +19,9 @@ drop table if exists claims cascade;
 drop table if exists messages cascade;
 drop table if exists events cascade;
 drop table if exists profiles cascade;
+drop function if exists public.handle_claim_approved() cascade;
+drop function if exists public.handle_new_user() cascade;
+drop function if exists public.expire_old_events() cascade;
 
 create extension if not exists citext;
 create extension if not exists pgcrypto;
@@ -230,32 +237,47 @@ create table dm_messages (
 create index dm_messages_thread_idx on dm_messages (thread_id, created_at);
 
 ------------------------------------------------------------
--- triggers
+-- triggers (all functions pin search_path per Supabase lint 0011)
 ------------------------------------------------------------
-create or replace function set_updated_at() returns trigger language plpgsql as $$
-begin new.updated_at = now(); return new; end $$;
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, public
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end $$;
 
 create trigger profiles_set_updated_at before update on profiles
-  for each row execute function set_updated_at();
-create trigger events_set_updated_at before update on events
-  for each row execute function set_updated_at();
-create trigger invites_set_updated_at before update on invites
-  for each row execute function set_updated_at();
+  for each row execute function public.set_updated_at();
+create trigger events_set_updated_at   before update on events
+  for each row execute function public.set_updated_at();
+create trigger invites_set_updated_at  before update on invites
+  for each row execute function public.set_updated_at();
 create trigger payments_set_updated_at before update on payments
-  for each row execute function set_updated_at();
+  for each row execute function public.set_updated_at();
 
-create or replace function apply_sparks_delta() returns trigger language plpgsql as $$
+create or replace function public.apply_sparks_delta()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, public
+as $$
 begin
-  update profiles set sparks_total = sparks_total + new.delta where id = new.profile_id;
+  update public.profiles set sparks_total = sparks_total + new.delta where id = new.profile_id;
   return new;
 end $$;
 
 create trigger sparks_ledger_apply after insert on sparks_ledger
-  for each row execute function apply_sparks_delta();
+  for each row execute function public.apply_sparks_delta();
 
-create or replace function bump_endorsement_counts() returns trigger language plpgsql as $$
+create or replace function public.bump_endorsement_counts()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, public
+as $$
 begin
-  update profiles set
+  update public.profiles set
     graces_count = graces_count + case when new.gave_graces then 1 else 0 end,
     aura_count   = aura_count   + case when new.gave_aura   then 1 else 0 end,
     echoes_count = echoes_count + case when new.gave_echoes then 1 else 0 end
@@ -264,41 +286,49 @@ begin
 end $$;
 
 create trigger reviews_bump_counts after insert on reviews
-  for each row execute function bump_endorsement_counts();
+  for each row execute function public.bump_endorsement_counts();
 
-create or replace function post_like_counters() returns trigger language plpgsql as $$
+create or replace function public.post_like_counters()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, public
+as $$
 begin
   if (tg_op = 'INSERT') then
-    update posts set like_count = like_count + 1 where id = new.post_id;
+    update public.posts set like_count = like_count + 1 where id = new.post_id;
     return new;
   elsif (tg_op = 'DELETE') then
-    update posts set like_count = greatest(0, like_count - 1) where id = old.post_id;
+    update public.posts set like_count = greatest(0, like_count - 1) where id = old.post_id;
     return old;
   end if;
   return null;
 end $$;
 
 create trigger post_likes_count_ins after insert on post_likes
-  for each row execute function post_like_counters();
+  for each row execute function public.post_like_counters();
 create trigger post_likes_count_del after delete on post_likes
-  for each row execute function post_like_counters();
+  for each row execute function public.post_like_counters();
 
-create or replace function post_comment_counters() returns trigger language plpgsql as $$
+create or replace function public.post_comment_counters()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, public
+as $$
 begin
   if (tg_op = 'INSERT') then
-    update posts set comment_count = comment_count + 1 where id = new.post_id;
+    update public.posts set comment_count = comment_count + 1 where id = new.post_id;
     return new;
   elsif (tg_op = 'DELETE') then
-    update posts set comment_count = greatest(0, comment_count - 1) where id = old.post_id;
+    update public.posts set comment_count = greatest(0, comment_count - 1) where id = old.post_id;
     return old;
   end if;
   return null;
 end $$;
 
 create trigger post_comments_count_ins after insert on post_comments
-  for each row execute function post_comment_counters();
+  for each row execute function public.post_comment_counters();
 create trigger post_comments_count_del after delete on post_comments
-  for each row execute function post_comment_counters();
+  for each row execute function public.post_comment_counters();
 
 ------------------------------------------------------------
 -- row level security
