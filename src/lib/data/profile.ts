@@ -17,18 +17,23 @@ export interface ProfileBundle {
 
 export async function loadProfileBundle(
   supabase: SupabaseClient,
-  userId: string
+  userIdOrHandle: { id: string } | { handle: string }
 ): Promise<ProfileBundle | null> {
-  // Profile row — bail out cleanly if it doesn't exist yet (user
-  // hasn't completed handle setup).
-  const { data: profile, error: profileErr } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", userId)
+  // Profile row — supports lookup by either auth user id (production)
+  // or by handle (used by the preview-handle override so we can render
+  // a specific real profile without a session).
+  const profileQuery =
+    "id" in userIdOrHandle
+      ? supabase.from("profiles").select("*").eq("id", userIdOrHandle.id)
+      : supabase.from("profiles").select("*").eq("handle", userIdOrHandle.handle);
+
+  const { data: profile, error: profileErr } = await profileQuery
     .maybeSingle<Profile>();
 
   if (profileErr) throw profileErr;
   if (!profile) return null;
+
+  const userId = profile.id;
 
   // Stats — cheap count(*) queries.
   const [{ count: hosted }, { count: attended }] = await Promise.all([

@@ -346,17 +346,17 @@ alter table post_comments  enable row level security;
 alter table dm_threads     enable row level security;
 alter table dm_messages    enable row level security;
 
--- profiles
-create policy profiles_read   on profiles for select to authenticated using (true);
+-- profiles — readable by anyone (public profile pages, shareable URLs).
+create policy profiles_read   on profiles for select to public using (true);
 create policy profiles_insert on profiles for insert to authenticated with check (id = auth.uid());
 create policy profiles_update on profiles for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
 
--- events
-create policy events_read   on events for select to authenticated using (true);
+-- events — readable by anyone (discoverable feed, public event pages).
+create policy events_read   on events for select to public using (true);
 create policy events_insert on events for insert to authenticated with check (host_id = auth.uid());
 create policy events_update on events for update to authenticated using (host_id = auth.uid()) with check (host_id = auth.uid());
 
--- invites
+-- invites — only the inviter or invitee can see; private by design.
 create policy invites_read   on invites for select to authenticated
   using (inviter_id = auth.uid() or invitee_id = auth.uid());
 create policy invites_insert on invites for insert to authenticated
@@ -365,8 +365,8 @@ create policy invites_update on invites for update to authenticated
   using (inviter_id = auth.uid() or invitee_id = auth.uid())
   with check (inviter_id = auth.uid() or invitee_id = auth.uid());
 
--- reviews
-create policy reviews_read   on reviews for select to authenticated using (true);
+-- reviews — readable by anyone (public endorsements live on profiles).
+create policy reviews_read   on reviews for select to public using (true);
 create policy reviews_insert on reviews for insert to authenticated with check (reviewer_id = auth.uid());
 
 -- sparks_ledger / boosts / payments: owner read only; writes via server

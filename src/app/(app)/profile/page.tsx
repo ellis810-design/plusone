@@ -36,6 +36,10 @@ type ViewState =
   | { kind: "ready"; data: ProfileBundle; isDemo: boolean };
 
 const PREVIEW_BYPASS = process.env.NEXT_PUBLIC_PREVIEW_BYPASS === "1";
+// When bypass is on AND this is set, /profile loads the REAL row for
+// this handle from Supabase instead of falling back to the Amanda
+// mock bundle. Lets us preview a real profile without authenticating.
+const PREVIEW_HANDLE = process.env.NEXT_PUBLIC_PREVIEW_HANDLE ?? "";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -53,6 +57,16 @@ export default function ProfilePage() {
 
         // No session.
         if (!user) {
+          if (PREVIEW_BYPASS && PREVIEW_HANDLE) {
+            // Render a real profile from Supabase, no auth required.
+            const bundle = await loadProfileBundle(supabase, {
+              handle: PREVIEW_HANDLE,
+            });
+            if (!cancelled && bundle) {
+              setState({ kind: "ready", data: bundle, isDemo: true });
+              return;
+            }
+          }
           if (PREVIEW_BYPASS) {
             if (!cancelled) {
               setState({
@@ -68,7 +82,7 @@ export default function ProfilePage() {
         }
 
         // Session present — load real data.
-        const bundle = await loadProfileBundle(supabase, user.id);
+        const bundle = await loadProfileBundle(supabase, { id: user.id });
         if (!bundle) {
           router.replace("/auth/complete-profile");
           return;
