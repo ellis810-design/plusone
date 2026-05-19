@@ -1,11 +1,13 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import type { Profile } from "@/lib/types";
 import { isBoosted } from "@/lib/types";
 
 interface ProfileHeroProps {
   profile: Profile;
   stats: { hosted: number; attended: number };
+  isOwner?: boolean;
 }
 
 function initialsFor(name: string): string {
@@ -14,9 +16,22 @@ function initialsFor(name: string): string {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-export default function ProfileHero({ profile, stats }: ProfileHeroProps) {
+export default function ProfileHero({
+  profile,
+  stats,
+  isOwner = true,
+}: ProfileHeroProps) {
+  const router = useRouter();
   const boosted = isBoosted(profile);
   const initials = initialsFor(profile.display_name || profile.handle);
+
+  // Day-6 spillover: if you land on someone else's profile and they're
+  // looking, jump straight to the event detail where the Request to
+  // be +1 button lives. Keeps the looking surface unambiguous.
+  const onRequestClick = () => {
+    if (!profile.looking_event_id) return;
+    router.push(`/event/${profile.looking_event_id}`);
+  };
 
   return (
     <header className="px-6 pt-14 pb-4">
@@ -73,6 +88,23 @@ export default function ProfileHero({ profile, stats }: ProfileHeroProps) {
         <Stat value={stats.hosted} label="Hosted" />
         <Stat value={stats.attended} label="+1s" />
       </div>
+
+      {!isOwner && profile.is_looking && profile.looking_event_id && (
+        <button
+          type="button"
+          onClick={onRequestClick}
+          className="w-full mt-5 py-3 rounded-xl text-sm font-bold cursor-pointer"
+          style={{
+            background: "linear-gradient(135deg, #A855F7, #EC4899)",
+            border: "none",
+            color: "#fff",
+            boxShadow: "0 6px 22px rgba(168,85,247,0.4)",
+            fontFamily: "var(--font-body)",
+          }}
+        >
+          ✦ {profile.display_name.split(/\s+/)[0]} is looking — Request to be their +1
+        </button>
+      )}
     </header>
   );
 }

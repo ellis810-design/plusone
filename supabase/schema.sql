@@ -373,6 +373,45 @@ create trigger profiles_referral_award
   after insert on profiles
   for each row execute function public.handle_referral_join();
 
+-- Review trigger: on review insert, fan out sparks ledger entries
+-- (endorsement, attendance, hosted bonus) and flip the invite to
+-- status='reviewed' atomically.
+create or replace function public.handle_review_award()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, public
+as $$
+declare
+  endorsement_bonus int := 0;
+  endorsement_total int := 0;
+begin
+  endorsement_bonus :=
+    (case when new.gave_graces then 25 else 0 end) +
+    (case when new.gave_aura   then 25 else 0 end) +
+    (case when new.gave_echoes then 25 else 0 end);
+
+  endorsement_total := coalesce(new.sparks_awarded, 0) + endorsement_bonus;
+
+  if endorsement_total > 0 then
+    insert into public.sparks_ledger (profile_id, delta, reason, ref_id)
+    values (new.reviewee_id, endorsement_total, 'endorsement', new.invite_id);
+  end if;
+
+  insert into public.sparks_ledger (profile_id, delta, reason, ref_id)
+  values (new.reviewee_id, 50, 'event_attended', new.invite_id);
+
+  insert into public.sparks_ledger (profile_id, delta, reason, ref_id)
+  values (new.reviewer_id, 25, 'event_hosted', new.invite_id);
+
+  update public.invites set status = 'reviewed' where id = new.invite_id;
+
+  return new;
+end $$;
+
+create trigger reviews_award_sparks
+  after insert on reviews
+  for each row execute function public.handle_review_award();
+
 ------------------------------------------------------------
 -- row level security
 ------------------------------------------------------------
@@ -400,10 +439,15 @@ create policy events_insert on events for insert to authenticated with check (ho
 create policy events_update on events for update to authenticated using (host_id = auth.uid()) with check (host_id = auth.uid());
 
 -- invites — only the inviter or invitee can see; private by design.
+-- Insert path admits BOTH a host direct-inviting (inviter_id=me) AND
+-- a requester self-creating a 'requested' row (invitee_id=me).
 create policy invites_read   on invites for select to authenticated
   using (inviter_id = auth.uid() or invitee_id = auth.uid());
 create policy invites_insert on invites for insert to authenticated
-  with check (inviter_id = auth.uid());
+  with check (
+    inviter_id = auth.uid()
+    or (invitee_id = auth.uid() and status = 'requested')
+  );
 create policy invites_update on invites for update to authenticated
   using (inviter_id = auth.uid() or invitee_id = auth.uid())
   with check (inviter_id = auth.uid() or invitee_id = auth.uid());
