@@ -176,7 +176,10 @@ export default function ProfilePage() {
       <ProfileSparksSection sparksTotal={profile.sparks_total} />
       <ProfileBadgesSection total={totalEndorsements} />
       <ProfileRecentInvites rows={recentInvites} />
-      <ProfileSettings onSignOut={handleSignOut} />
+      <ProfileSettings
+        referralCode={profile.referral_code}
+        onSignOut={handleSignOut}
+      />
       <div className="h-20" />
     </ProfilePhysics>
   );

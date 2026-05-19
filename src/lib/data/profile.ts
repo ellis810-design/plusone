@@ -121,6 +121,8 @@ export function demoProfileBundle(): ProfileBundle {
     boost_until: null,
     is_looking: false,
     looking_event_id: null,
+    referral_code: "amanda_demo1",
+    referred_by: null,
     created_at: now,
     updated_at: now,
   };
@@ -165,6 +167,8 @@ export function demoProfileBundle(): ProfileBundle {
       boost_until: null,
       is_looking: false,
       looking_event_id: null,
+      referral_code: `${inviterName.toLowerCase().replace(/\s+/g, "")}_demo`,
+      referred_by: null,
       created_at: now,
       updated_at: now,
     },

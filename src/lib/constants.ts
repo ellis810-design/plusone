@@ -73,6 +73,8 @@ export const SPARKS_RULES = {
   event_attended: 50,
   event_hosted: 25,
   review_max: 100,             // cap on reviewer-awarded sparks per event
+  referral_inviter: 50,        // when a referred friend completes their profile
+  referral_invitee: 25,        // join bonus for the friend who signed up via a code
 } as const;
 
 // Boost pricing (cents). Day-10 Stripe products will match these.

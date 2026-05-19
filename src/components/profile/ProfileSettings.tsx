@@ -1,23 +1,24 @@
 "use client";
 
 import { useState } from "react";
+import InviteFriendsPanel from "./InviteFriendsPanel";
 
 interface Props {
+  referralCode: string;
   onSignOut: () => Promise<void>;
 }
 
 // V1 settings rows are display-only — each item navigates to its own
-// stub on Day 13 polish. For now we just render the list and a
-// working sign-out at the bottom.
+// stub on Day 13 polish. "Invite Friends" expands inline into the
+// referral panel because that's a real Day 5 deliverable.
 const ROWS = [
   "Account Settings",
   "Notification Preferences",
   "Payment & Subscription",
   "Help & Support",
-  "Invite Friends",
 ] as const;
 
-export default function ProfileSettings({ onSignOut }: Props) {
+export default function ProfileSettings({ referralCode, onSignOut }: Props) {
   const [signingOut, setSigningOut] = useState(false);
 
   const handleSignOut = async () => {
@@ -50,6 +51,8 @@ export default function ProfileSettings({ onSignOut }: Props) {
             <span style={{ color: "#666" }}>→</span>
           </button>
         ))}
+
+        <InviteFriendsPanel referralCode={referralCode} />
 
         <button
           onClick={handleSignOut}

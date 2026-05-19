@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { REFERRAL_STORAGE_KEY } from "@/app/join/page";
 
 const HANDLE_PATTERN = /^[a-z0-9_]{3,20}$/;
 
@@ -64,11 +65,31 @@ export default function CompleteProfilePage() {
       return;
     }
 
+    // Look up referrer if the friend arrived via /join?ref=CODE.
+    let referredBy: string | null = null;
+    try {
+      const code = window.localStorage.getItem(REFERRAL_STORAGE_KEY);
+      if (code) {
+        const { data: referrer } = await supabase
+          .from("profiles")
+          .select("id")
+          .eq("referral_code", code)
+          .maybeSingle<{ id: string }>();
+        if (referrer?.id && referrer.id !== user.id) {
+          referredBy = referrer.id;
+        }
+        window.localStorage.removeItem(REFERRAL_STORAGE_KEY);
+      }
+    } catch {
+      /* private mode — referral attribution skipped */
+    }
+
     const { error: insertErr } = await supabase.from("profiles").insert({
       id: user.id,
       handle: normalized,
       display_name: displayName.trim(),
       city: city.trim() || null,
+      referred_by: referredBy,
     });
 
     setLoading(false);

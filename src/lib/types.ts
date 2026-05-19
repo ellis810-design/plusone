@@ -4,6 +4,7 @@ export type EventType = "plus_one" | "host_paid";
 export type EventStatus = "draft" | "active" | "filled" | "cancelled" | "completed";
 export type InviteStatus =
   | "offered"
+  | "requested" // user found a "looking" host and requested to be the +1
   | "accepted"
   | "declined"
   | "attended"
@@ -17,7 +18,8 @@ export type SparksReason =
   | "boost_purchase"
   | "event_attended"
   | "event_hosted"
-  | "admin_adjustment";
+  | "admin_adjustment"
+  | "referral";
 export type PaymentKind = "event_post" | "boost";
 export type PaymentProvider = "stripe" | "apple_iap" | "google_play";
 export type PaymentStatus = "pending" | "succeeded" | "failed" | "refunded";
@@ -36,6 +38,8 @@ export interface Profile {
   boost_until: string | null;
   is_looking: boolean;
   looking_event_id: string | null;
+  referral_code: string;
+  referred_by: string | null;
   created_at: string;
   updated_at: string;
 }

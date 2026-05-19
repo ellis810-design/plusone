@@ -43,6 +43,9 @@ create table profiles (
   boost_until timestamptz,
   is_looking boolean not null default false,
   looking_event_id uuid,
+  referral_code citext unique not null
+    default lower(substr(md5(random()::text || clock_timestamp()::text), 1, 10)),
+  referred_by uuid references profiles(id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -51,6 +54,7 @@ create index profiles_handle_idx on profiles (handle);
 create index profiles_sparks_idx on profiles (sparks_total desc);
 create index profiles_boost_idx on profiles (boost_until) where boost_until is not null;
 create index profiles_looking_idx on profiles (is_looking) where is_looking;
+create index profiles_referred_by_idx on profiles (referred_by) where referred_by is not null;
 
 ------------------------------------------------------------
 -- events
@@ -95,8 +99,10 @@ create table invites (
   event_id uuid not null references events(id) on delete cascade,
   inviter_id uuid not null references profiles(id) on delete cascade,
   invitee_id uuid references profiles(id) on delete set null,
+  -- 'requested' = invitee found a "looking" host on the feed and asked
+  -- to be the +1 (inverse of 'offered').
   status text not null default 'offered'
-    check (status in ('offered','accepted','declined','attended','reviewed','cancelled')),
+    check (status in ('offered','requested','accepted','declined','attended','reviewed','cancelled')),
   message text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -133,7 +139,7 @@ create table sparks_ledger (
   delta integer not null,
   reason text not null check (reason in (
     'endorsement','community_post','community_like_received','community_comment',
-    'boost_purchase','event_attended','event_hosted','admin_adjustment'
+    'boost_purchase','event_attended','event_hosted','admin_adjustment','referral'
   )),
   ref_id uuid,
   created_at timestamptz not null default now()
@@ -329,6 +335,43 @@ create trigger post_comments_count_ins after insert on post_comments
   for each row execute function public.post_comment_counters();
 create trigger post_comments_count_del after delete on post_comments
   for each row execute function public.post_comment_counters();
+
+-- Referral system: auto-generate a code if missing, then award sparks
+-- to both parties when a profile lands with a referred_by set.
+create or replace function public.set_default_referral_code()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, public
+as $$
+begin
+  if new.referral_code is null then
+    new.referral_code := lower(new.handle::text) || '_' || substr(md5(random()::text), 1, 5);
+  end if;
+  return new;
+end $$;
+
+create trigger profiles_default_referral_code
+  before insert on profiles
+  for each row execute function public.set_default_referral_code();
+
+create or replace function public.handle_referral_join()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, public
+as $$
+begin
+  if new.referred_by is not null and new.referred_by <> new.id then
+    insert into public.sparks_ledger (profile_id, delta, reason, ref_id)
+    values (new.referred_by, 50, 'referral', new.id);
+    insert into public.sparks_ledger (profile_id, delta, reason, ref_id)
+    values (new.id, 25, 'referral', new.referred_by);
+  end if;
+  return new;
+end $$;
+
+create trigger profiles_referral_award
+  after insert on profiles
+  for each row execute function public.handle_referral_join();
 
 ------------------------------------------------------------
 -- row level security
