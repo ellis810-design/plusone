@@ -220,7 +220,8 @@ export default function FeedPage() {
               <FeedCard
                 key={row.profile.id}
                 row={row}
-                onClick={() => router.push(`/profile/${row.profile.handle}`)}
+                onClick={() => router.push(`/event/${row.event.id}`)}
+                onHostClick={() => router.push(`/profile/${row.profile.handle}`)}
               />
             ))}
           </>
@@ -318,9 +319,11 @@ function SearchResults({
 function FeedCard({
   row,
   onClick,
+  onHostClick,
 }: {
   row: FeedRow;
   onClick: () => void;
+  onHostClick: () => void;
 }) {
   const { profile, event } = row;
   const gradient = GRADIENT_THEMES[event.gradient_index] ?? GRADIENT_THEMES[1];
@@ -405,44 +408,56 @@ function FeedCard({
         className="px-4 py-3 flex items-center gap-3"
         style={{ background: "rgba(20,20,30,0.95)" }}
       >
-        <div
-          className="flex items-center justify-center text-xs font-bold flex-shrink-0"
-          style={{
-            width: 36,
-            height: 36,
-            borderRadius: "50%",
-            background: profile.avatar_url
-              ? `center/cover no-repeat url(${profile.avatar_url})`
-              : "linear-gradient(135deg, #A855F7, #EC4899)",
-            border: boosted
-              ? "1.5px solid rgba(245,194,66,0.8)"
-              : "1.5px solid rgba(255,255,255,0.12)",
-            marginTop: -28,
-          }}
-        >
-          {!profile.avatar_url && initials}
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="text-[14px] font-semibold truncate">
-            <span style={{ color: "#F0C97A" }}>{firstName}</span>{" "}
-            <span style={{ color: "#CCC" }}>is looking for a +1</span>
-          </div>
-          <div
-            className="text-[11px] mt-0.5 truncate"
-            style={{ color: "#888", fontFamily: "var(--font-mono)" }}
-          >
-            @{profile.handle} · {profile.sparks_total.toLocaleString()} sparks
-          </div>
-        </div>
+        {/* Avatar + name row routes to the host profile, separate from
+            the surrounding card click which goes to the event. */}
         <span
-          className="text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-lg"
+          role="button"
+          aria-label={`View ${firstName}'s profile`}
+          onClick={(e) => {
+            e.stopPropagation();
+            onHostClick();
+          }}
+          className="flex items-center gap-3 flex-1 min-w-0 cursor-pointer"
+        >
+          <span
+            className="flex items-center justify-center text-xs font-bold flex-shrink-0"
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: "50%",
+              background: profile.avatar_url
+                ? `center/cover no-repeat url(${profile.avatar_url})`
+                : "linear-gradient(135deg, #A855F7, #EC4899)",
+              border: boosted
+                ? "1.5px solid rgba(245,194,66,0.8)"
+                : "1.5px solid rgba(255,255,255,0.12)",
+              marginTop: -28,
+            }}
+          >
+            {!profile.avatar_url && initials}
+          </span>
+          <span className="flex-1 min-w-0">
+            <span className="block text-[14px] font-semibold truncate">
+              <span style={{ color: "#F0C97A" }}>{firstName}</span>{" "}
+              <span style={{ color: "#CCC" }}>is looking for a +1</span>
+            </span>
+            <span
+              className="block text-[11px] mt-0.5 truncate"
+              style={{ color: "#888", fontFamily: "var(--font-mono)" }}
+            >
+              @{profile.handle} · {profile.sparks_total.toLocaleString()} sparks
+            </span>
+          </span>
+        </span>
+        <span
+          className="text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-lg flex-shrink-0"
           style={{
             color: "#fff",
             background: "linear-gradient(135deg, #A855F7, #EC4899)",
             fontFamily: "var(--font-mono)",
           }}
         >
-          View
+          See Event
         </span>
       </div>
     </button>
