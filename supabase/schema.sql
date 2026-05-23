@@ -412,6 +412,74 @@ create trigger reviews_award_sparks
   after insert on reviews
   for each row execute function public.handle_review_award();
 
+-- Community engagement triggers
+create or replace function public.handle_post_award()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, public
+as $$
+begin
+  insert into public.sparks_ledger (profile_id, delta, reason, ref_id)
+  values (new.author_id, 5, 'community_post', new.id);
+  return new;
+end $$;
+
+create trigger posts_award_sparks
+  after insert on posts
+  for each row execute function public.handle_post_award();
+
+create or replace function public.handle_like_award()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, public
+as $$
+declare
+  author uuid;
+begin
+  select author_id into author from public.posts where id = new.post_id;
+  if author is not null and author <> new.profile_id then
+    insert into public.sparks_ledger (profile_id, delta, reason, ref_id)
+    values (author, 1, 'community_like_received', new.post_id);
+  end if;
+  return new;
+end $$;
+
+create trigger post_likes_award_sparks
+  after insert on post_likes
+  for each row execute function public.handle_like_award();
+
+create or replace function public.handle_comment_award()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, public
+as $$
+begin
+  insert into public.sparks_ledger (profile_id, delta, reason, ref_id)
+  values (new.author_id, 2, 'community_comment', new.post_id);
+  return new;
+end $$;
+
+create trigger post_comments_award_sparks
+  after insert on post_comments
+  for each row execute function public.handle_comment_award();
+
+-- DM thread bump keeps last_message_at fresh for list ordering.
+create or replace function public.bump_dm_thread()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, public
+as $$
+begin
+  update public.dm_threads
+  set last_message_at = now()
+  where id = new.thread_id;
+  return new;
+end $$;
+
+create trigger dm_messages_bump_thread
+  after insert on dm_messages
+  for each row execute function public.bump_dm_thread();
+
 ------------------------------------------------------------
 -- row level security
 ------------------------------------------------------------
@@ -462,18 +530,18 @@ create policy boosts_read        on boosts        for select to authenticated us
 create policy payments_read      on payments      for select to authenticated using (profile_id = auth.uid());
 
 -- posts
-create policy posts_read   on posts for select to authenticated using (true);
+create policy posts_read   on posts for select to public using (true);
 create policy posts_insert on posts for insert to authenticated with check (author_id = auth.uid());
 create policy posts_update on posts for update to authenticated using (author_id = auth.uid()) with check (author_id = auth.uid());
 create policy posts_delete on posts for delete to authenticated using (author_id = auth.uid());
 
--- post_likes
-create policy post_likes_read   on post_likes for select to authenticated using (true);
+-- post_likes — public read so the heart count visible to anon visitors.
+create policy post_likes_read   on post_likes for select to public using (true);
 create policy post_likes_insert on post_likes for insert to authenticated with check (profile_id = auth.uid());
 create policy post_likes_delete on post_likes for delete to authenticated using (profile_id = auth.uid());
 
--- post_comments
-create policy post_comments_read   on post_comments for select to authenticated using (true);
+-- post_comments — public read; writes still auth-gated.
+create policy post_comments_read   on post_comments for select to public using (true);
 create policy post_comments_insert on post_comments for insert to authenticated with check (author_id = auth.uid());
 create policy post_comments_delete on post_comments for delete to authenticated using (author_id = auth.uid());
 

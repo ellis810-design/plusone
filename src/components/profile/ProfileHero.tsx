@@ -1,8 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import { ensureThread } from "@/lib/data/dm";
 import type { Profile } from "@/lib/types";
 import { isBoosted } from "@/lib/types";
+
+const PREVIEW_BYPASS = process.env.NEXT_PUBLIC_PREVIEW_BYPASS === "1";
+const PREVIEW_HANDLE = process.env.NEXT_PUBLIC_PREVIEW_HANDLE ?? "";
 
 interface ProfileHeroProps {
   profile: Profile;
@@ -31,6 +36,35 @@ export default function ProfileHero({
   const onRequestClick = () => {
     if (!profile.looking_event_id) return;
     router.push(`/event/${profile.looking_event_id}`);
+  };
+
+  // Day-8/9: Message — resolve current user (real session OR preview
+  // override), ensure a thread with this profile, and route to it.
+  const onMessageClick = async () => {
+    const supabase = createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    let myId: string | null = user?.id ?? null;
+    if (!myId && PREVIEW_BYPASS && PREVIEW_HANDLE) {
+      const { data: mine } = await supabase
+        .from("profiles")
+        .select("id")
+        .eq("handle", PREVIEW_HANDLE)
+        .maybeSingle<{ id: string }>();
+      myId = mine?.id ?? null;
+    }
+    if (!myId) {
+      router.push("/auth");
+      return;
+    }
+    try {
+      const thread = await ensureThread(supabase, myId, profile.id);
+      router.push(`/messages/${thread.id}`);
+    } catch {
+      // Cannot DM yourself — silently no-op. (We never render this
+      // button on your own profile anyway.)
+    }
   };
 
   return (
@@ -103,6 +137,22 @@ export default function ProfileHero({
           }}
         >
           ✦ {profile.display_name.split(/\s+/)[0]} is looking — Request to be their +1
+        </button>
+      )}
+
+      {!isOwner && (
+        <button
+          type="button"
+          onClick={onMessageClick}
+          className="w-full mt-3 py-2.5 rounded-xl text-sm font-semibold cursor-pointer"
+          style={{
+            background: "rgba(255,255,255,0.06)",
+            border: "1px solid rgba(255,255,255,0.1)",
+            color: "#CCC",
+            fontFamily: "var(--font-body)",
+          }}
+        >
+          💬 Message {profile.display_name.split(/\s+/)[0]}
         </button>
       )}
     </header>
