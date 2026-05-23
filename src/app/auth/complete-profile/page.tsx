@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { REFERRAL_STORAGE_KEY } from "@/app/join/page";
+import { REFERRAL_STORAGE_KEY } from "@/lib/referral";
 
 const HANDLE_PATTERN = /^[a-z0-9_]{3,20}$/;
 

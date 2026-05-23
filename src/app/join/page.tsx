@@ -8,8 +8,7 @@
 import { useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-
-export const REFERRAL_STORAGE_KEY = "plusone.referral_code";
+import { REFERRAL_STORAGE_KEY } from "@/lib/referral";
 
 function JoinInner() {
   const router = useRouter();
