@@ -16,7 +16,7 @@
 
   --font-display: "Playfair Display", serif;
   --font-body: "Instrument Sans", "DM Sans", -apple-system, sans-serif;
-  --font-mono: "Space Mono", monospace;
+  --font-mono: "Nunito", sans-serif;
 }
 
 @layer base {
