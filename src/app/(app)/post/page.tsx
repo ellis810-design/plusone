@@ -16,15 +16,17 @@ import { CATEGORIES, GRADIENT_THEMES, VIBE_OPTIONS } from "@/lib/constants";
 import type { Profile } from "@/lib/types";
 import {
   createPlusOneEvent,
+  createHostPaidEvent,
   offerInvite,
   setLookingForPlusOne,
 } from "@/lib/data/post";
+import { PRICING } from "@/lib/constants";
 
 const PREVIEW_BYPASS = process.env.NEXT_PUBLIC_PREVIEW_BYPASS === "1";
 const PREVIEW_HANDLE = process.env.NEXT_PUBLIC_PREVIEW_HANDLE ?? "";
 
 type Step = "mode" | "details" | "invitee" | "review";
-type Mode = "direct" | "open";
+type Mode = "direct" | "open" | "host_paid";
 
 interface DraftEvent {
   title: string;
@@ -115,7 +117,7 @@ export default function PostPage() {
     try {
       const supabase = createClient();
 
-      const event = await createPlusOneEvent(supabase, {
+      const eventInput = {
         hostId,
         title: draft.title.trim(),
         description: draft.description.trim() || null,
@@ -129,7 +131,22 @@ export default function PostPage() {
         vibes: draft.vibes,
         gradientIndex: draft.gradientIndex,
         attendeesEstimate: 0,
-      });
+      };
+
+      if (mode === "host_paid") {
+        const event = await createHostPaidEvent(supabase, eventInput);
+        const res = await fetch("/api/stripe/checkout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ kind: "event_post", event_id: event.id }),
+        });
+        const { url, error } = await res.json();
+        if (error) throw new Error(error);
+        window.location.href = url;
+        return;
+      }
+
+      const event = await createPlusOneEvent(supabase, eventInput);
 
       if (mode === "direct" && invitee) {
         await offerInvite(supabase, {
@@ -289,15 +306,16 @@ function ModeStep({
         glyph="◎"
         onClick={() => onMode("open")}
       />
+      <ModeCard
+        active={mode === "host_paid"}
+        title="Host a paid event"
+        blurb={`List your event and attract the perfect +1. One-time listing fee of $${(PRICING.event_post_cents / 100).toFixed(2)}.`}
+        glyph="✦"
+        onClick={() => onMode("host_paid")}
+        badge="$29"
+      />
 
       <PrimaryButton onClick={onNext}>Continue →</PrimaryButton>
-
-      <p
-        className="text-center text-[11px] mt-6"
-        style={{ color: "#555", fontFamily: "var(--font-mono)" }}
-      >
-        Paid host posting · Coming soon
-      </p>
     </div>
   );
 }
@@ -308,12 +326,14 @@ function ModeCard({
   blurb,
   glyph,
   onClick,
+  badge,
 }: {
   active: boolean;
   title: string;
   blurb: string;
   glyph: string;
   onClick: () => void;
+  badge?: string;
 }) {
   return (
     <button
@@ -339,8 +359,21 @@ function ModeCard({
         >
           {glyph}
         </span>
-        <div>
-          <div className="text-[15px] font-semibold">{title}</div>
+        <div className="flex-1">
+          <div className="flex items-center gap-2">
+            <span className="text-[15px] font-semibold">{title}</span>
+            {badge && (
+              <span
+                className="text-[10px] px-2 py-0.5 rounded-full font-bold"
+                style={{
+                  background: active ? "rgba(245,194,66,0.2)" : "rgba(255,255,255,0.08)",
+                  color: active ? "#F5C242" : "#888",
+                }}
+              >
+                {badge}
+              </span>
+            )}
+          </div>
           <div className="text-[13px] mt-0.5" style={{ color: "#999" }}>
             {blurb}
           </div>
@@ -658,6 +691,13 @@ function ReviewStep({
               Sending to <span style={{ color: "#F5C242" }}>@{invitee.handle}</span>
             </div>
           </div>
+        ) : mode === "host_paid" ? (
+          <div>
+            <div className="text-[14px] font-semibold">Host event post</div>
+            <div className="text-[12px] mt-1" style={{ color: "#AAA" }}>
+              You&apos;ll be taken to checkout. Your event goes live once payment clears.
+            </div>
+          </div>
         ) : (
           <div>
             <div className="text-[14px] font-semibold">Open looking</div>
@@ -685,7 +725,9 @@ function ReviewStep({
           fontFamily: "var(--font-body)",
         }}
       >
-        {submitting ? "✨ Posting…" : "🎟️ Light it up"}
+        {submitting
+          ? (mode === "host_paid" ? "Opening checkout…" : "✨ Posting…")
+          : (mode === "host_paid" ? "💳 Pay & publish · $29" : "🎟️ Light it up")}
       </button>
     </div>
   );

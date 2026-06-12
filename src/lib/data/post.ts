@@ -102,6 +102,36 @@ export async function setLookingForPlusOne(
 // "Request to be someone's +1" — used by Day 7's discoverable feed,
 // but exposed here so any /profile/[handle] page can also send a
 // request. Inviter is the looking host; invitee is the requester.
+export async function createHostPaidEvent(
+  supabase: SupabaseClient,
+  input: CreateEventInput & { attendeesEstimate: number }
+): Promise<PlusOneEvent> {
+  const { data, error } = await supabase
+    .from("events")
+    .insert({
+      host_id: input.hostId,
+      event_type: "host_paid",
+      title: input.title,
+      description: input.description,
+      plus_one_note: input.plusOneNote,
+      category: input.category,
+      event_date: input.eventDate,
+      event_time: input.eventTime,
+      location_name: input.locationName,
+      location_address: input.locationAddress,
+      dress_code: input.dressCode,
+      vibes: input.vibes,
+      gradient_index: input.gradientIndex,
+      attendees_estimate: input.attendeesEstimate,
+      is_paid: false,
+      status: "draft",
+    })
+    .select("*")
+    .single<PlusOneEvent>();
+  if (error) throw error;
+  return data;
+}
+
 export async function requestToBePlusOne(
   supabase: SupabaseClient,
   args: { eventId: string; lookingUserId: string; requesterId: string; message: string | null }

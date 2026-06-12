@@ -1,5 +1,13 @@
 # dependencies
 /node_modules
+/native/node_modules
+
+# Expo
+/native/.expo/
+/native/dist/
+/native/.kotlin/
+/native/ios/
+/native/android/
 
 # next.js
 /.next/

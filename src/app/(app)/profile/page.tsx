@@ -179,6 +179,7 @@ export default function ProfilePage() {
       <ProfileSettings
         referralCode={profile.referral_code}
         onSignOut={handleSignOut}
+        isBoosted={boosted}
       />
       <div className="h-20" />
     </ProfilePhysics>
