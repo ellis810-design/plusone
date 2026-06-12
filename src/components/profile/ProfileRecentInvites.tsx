@@ -24,13 +24,7 @@ export default function ProfileRecentInvites({ rows }: Props) {
         >
           Recent +1s
         </h3>
-        <div
-          className="rounded-2xl px-5 py-6 text-center"
-          style={{
-            background: "rgba(255,255,255,0.03)",
-            border: "1px solid rgba(255,255,255,0.05)",
-          }}
-        >
+        <div className="glass-subtle rounded-2xl px-5 py-6 text-center">
           <p className="text-[13px]" style={{ color: "#888" }}>
             No +1s yet. Find a room to light up on the Feed.
           </p>
@@ -56,11 +50,7 @@ export default function ProfileRecentInvites({ rows }: Props) {
           return (
             <li
               key={row.invite.id}
-              className="rounded-2xl p-4 flex items-center justify-between gap-3"
-              style={{
-                background: "rgba(255,255,255,0.04)",
-                border: "1px solid rgba(255,255,255,0.06)",
-              }}
+              className="glass rounded-2xl p-4 flex items-center justify-between gap-3"
             >
               <div className="min-w-0">
                 <div className="text-[14px] font-semibold truncate">

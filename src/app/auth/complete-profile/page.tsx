@@ -137,11 +137,7 @@ export default function CompleteProfilePage() {
 
         <form
           onSubmit={handleSubmit}
-          className="rounded-2xl p-6 space-y-4 animate-slide-up"
-          style={{
-            background: "rgba(255,255,255,0.04)",
-            border: "1px solid rgba(255,255,255,0.06)",
-          }}
+          className="glass rounded-3xl p-6 space-y-4 animate-slide-up"
         >
           <div>
             <label
@@ -169,12 +165,7 @@ export default function CompleteProfilePage() {
                   setHandle(e.target.value.toLowerCase().replace(/\s/g, ""))
                 }
                 placeholder="amanda"
-                className="flex-1 px-3 py-3.5 rounded-r-xl text-sm outline-none"
-                style={{
-                  background: "rgba(255,255,255,0.06)",
-                  border: "1px solid rgba(255,255,255,0.08)",
-                  color: "#fff",
-                }}
+                className="glass-input flex-1 px-3 py-3.5 rounded-r-xl text-sm outline-none"
                 autoFocus
               />
             </div>
@@ -193,12 +184,7 @@ export default function CompleteProfilePage() {
               onChange={(e) => setDisplayName(e.target.value)}
               placeholder="Amanda Lee"
               required
-              className="w-full px-4 py-3.5 rounded-xl text-sm outline-none"
-              style={{
-                background: "rgba(255,255,255,0.06)",
-                border: "1px solid rgba(255,255,255,0.08)",
-                color: "#fff",
-              }}
+              className="glass-input w-full px-4 py-3.5 rounded-xl text-sm outline-none"
             />
           </div>
 
@@ -214,12 +200,7 @@ export default function CompleteProfilePage() {
               value={city}
               onChange={(e) => setCity(e.target.value)}
               placeholder="Atlanta"
-              className="w-full px-4 py-3.5 rounded-xl text-sm outline-none"
-              style={{
-                background: "rgba(255,255,255,0.06)",
-                border: "1px solid rgba(255,255,255,0.08)",
-                color: "#fff",
-              }}
+              className="glass-input w-full px-4 py-3.5 rounded-xl text-sm outline-none"
             />
           </div>
 
@@ -228,13 +209,7 @@ export default function CompleteProfilePage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 rounded-xl font-bold text-base cursor-pointer disabled:opacity-50"
-            style={{
-              background: "linear-gradient(135deg, #A855F7, #EC4899)",
-              border: "none",
-              color: "#fff",
-              boxShadow: "0 8px 30px rgba(168,85,247,0.4)",
-            }}
+            className="btn-gradient press w-full py-3.5 rounded-xl font-bold text-base cursor-pointer disabled:opacity-50"
           >
             {loading ? "Claiming…" : "Light it up"}
           </button>

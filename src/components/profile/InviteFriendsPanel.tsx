@@ -126,13 +126,7 @@ export default function InviteFriendsPanel({ referralCode }: Props) {
             the moment they claim a handle.
           </p>
 
-          <div
-            className="mt-3 rounded-xl p-3 flex items-center gap-2"
-            style={{
-              background: "rgba(255,255,255,0.04)",
-              border: "1px solid rgba(255,255,255,0.06)",
-            }}
-          >
+          <div className="glass-subtle mt-3 rounded-xl p-3 flex items-center gap-2">
             <code
               className="flex-1 text-[12px] truncate"
               style={{ color: "#F0C97A", fontFamily: "var(--font-mono)" }}
@@ -161,13 +155,8 @@ export default function InviteFriendsPanel({ referralCode }: Props) {
           <button
             type="button"
             onClick={share}
-            className="w-full mt-3 py-3 rounded-xl text-sm font-semibold cursor-pointer"
-            style={{
-              background: "linear-gradient(135deg, #A855F7, #EC4899)",
-              border: "none",
-              color: "#fff",
-              fontFamily: "var(--font-body)",
-            }}
+            className="btn-gradient press w-full mt-3 py-3 rounded-xl text-sm font-semibold cursor-pointer"
+            style={{ fontFamily: "var(--font-body)" }}
           >
             ✦ Share my link
           </button>

@@ -84,10 +84,8 @@ export default function MyPlusOnesPage() {
           <button
             onClick={() => router.push("/")}
             aria-label="Back"
-            className="flex items-center justify-center cursor-pointer"
+            className="glass-subtle press flex items-center justify-center cursor-pointer"
             style={{
-              background: "rgba(255,255,255,0.06)",
-              border: "none",
               color: "#fff",
               width: 40,
               height: 40,
@@ -106,10 +104,7 @@ export default function MyPlusOnesPage() {
         </div>
 
         {/* Tabs */}
-        <div
-          className="flex gap-1 rounded-[14px] p-1 mb-6"
-          style={{ background: "rgba(255,255,255,0.04)" }}
-        >
+        <div className="glass-subtle flex gap-1 rounded-2xl p-1 mb-6">
           {TABS.map((t) => {
             const active = tab === t.id;
             const count = buckets ? buckets[t.id].length : 0;
@@ -117,10 +112,17 @@ export default function MyPlusOnesPage() {
               <button
                 key={t.id}
                 onClick={() => setTab(t.id)}
-                className="flex-1 py-2.5 rounded-xl text-[13px] font-semibold cursor-pointer transition-all duration-200"
+                className="press flex-1 py-2.5 rounded-xl text-[13px] font-semibold cursor-pointer transition-all duration-300"
                 style={{
-                  background: active ? "rgba(168,85,247,0.2)" : "transparent",
-                  border: "none",
+                  background: active
+                    ? "linear-gradient(180deg, rgba(168,85,247,0.28), rgba(168,85,247,0.16))"
+                    : "transparent",
+                  border: active
+                    ? "1px solid rgba(168,85,247,0.3)"
+                    : "1px solid transparent",
+                  boxShadow: active
+                    ? "inset 0 1px 0 rgba(255,255,255,0.12), 0 2px 10px rgba(168,85,247,0.2)"
+                    : "none",
                   color: active ? "#D8B4FE" : "#666",
                   fontFamily: "var(--font-body)",
                 }}
@@ -149,24 +151,19 @@ export default function MyPlusOnesPage() {
         )}
 
         {!buckets && !error && (
-          <div className="text-center py-12">
-            <div
-              className="text-4xl animate-pulse-slow"
-              style={{ filter: "drop-shadow(0 0 14px rgba(245,194,66,0.45))" }}
-            >
-              ✦
-            </div>
+          <div className="space-y-3">
+            {[0, 1, 2].map((i) => (
+              <div
+                key={i}
+                className="skeleton w-full rounded-2xl"
+                style={{ height: 130, animationDelay: `${i * 0.12}s` }}
+              />
+            ))}
           </div>
         )}
 
         {buckets && buckets[tab].length === 0 && (
-          <div
-            className="text-center py-10 rounded-2xl"
-            style={{
-              background: "rgba(255,255,255,0.03)",
-              border: "1px solid rgba(255,255,255,0.05)",
-            }}
-          >
+          <div className="glass-subtle text-center py-10 rounded-2xl">
             <p className="text-sm" style={{ color: "#888" }}>
               {TABS.find((t) => t.id === tab)?.empty}
             </p>
@@ -220,11 +217,13 @@ function PlusOneCard({
     <button
       type="button"
       onClick={onClick}
-      className="w-full text-left rounded-2xl overflow-hidden mb-3 cursor-pointer"
+      className="press lift w-full text-left rounded-3xl overflow-hidden mb-3 cursor-pointer"
       style={{
-        border: "1px solid rgba(255,255,255,0.06)",
+        border: "1px solid rgba(255,255,255,0.08)",
         background: "rgba(255,255,255,0.02)",
-        animation: "slideUp 0.35s ease-out",
+        animation: "slideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1)",
+        boxShadow:
+          "inset 0 1px 0 rgba(255,255,255,0.08), 0 8px 28px rgba(0,0,0,0.35)",
       }}
     >
       <div className="relative overflow-hidden p-4" style={{ background: gradient }}>
@@ -270,7 +269,12 @@ function PlusOneCard({
       </div>
       <div
         className="px-4 py-3 flex items-center justify-between gap-2"
-        style={{ background: "rgba(20,20,30,0.95)" }}
+        style={{
+          background: "rgba(18,18,28,0.7)",
+          backdropFilter: "blur(24px) saturate(160%)",
+          WebkitBackdropFilter: "blur(24px) saturate(160%)",
+          borderTop: "1px solid rgba(255,255,255,0.07)",
+        }}
       >
         <div className="text-[12px]" style={{ color: "#AAA" }}>
           Host:{" "}

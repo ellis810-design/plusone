@@ -150,10 +150,8 @@ function BackBar({ onBack }: { onBack: () => void }) {
       <button
         onClick={onBack}
         aria-label="Back"
-        className="flex items-center justify-center cursor-pointer"
+        className="glass-subtle press flex items-center justify-center cursor-pointer"
         style={{
-          background: "rgba(255,255,255,0.06)",
-          border: "none",
           color: "#fff",
           width: 38,
           height: 38,

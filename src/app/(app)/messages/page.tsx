@@ -77,10 +77,8 @@ export default function MessagesPage() {
           <button
             onClick={() => router.push("/")}
             aria-label="Back"
-            className="flex items-center justify-center cursor-pointer"
+            className="glass-subtle press flex items-center justify-center cursor-pointer"
             style={{
-              background: "rgba(255,255,255,0.06)",
-              border: "none",
               color: "#fff",
               width: 40,
               height: 40,
@@ -101,13 +99,7 @@ export default function MessagesPage() {
         {error && <p className="text-sm text-red-400">{error}</p>}
 
         {!me && (
-          <div
-            className="text-center py-10 rounded-2xl"
-            style={{
-              background: "rgba(255,255,255,0.03)",
-              border: "1px solid rgba(255,255,255,0.05)",
-            }}
-          >
+          <div className="glass-subtle text-center py-10 rounded-2xl">
             <p className="text-sm" style={{ color: "#AAA" }}>
               Sign in to send + receive direct messages.
             </p>
@@ -115,26 +107,19 @@ export default function MessagesPage() {
         )}
 
         {me && threads === null && (
-          <div className="text-center py-12">
-            <div
-              className="text-4xl animate-pulse-slow"
-              style={{
-                filter: "drop-shadow(0 0 14px rgba(245,194,66,0.45))",
-              }}
-            >
-              ✦
-            </div>
+          <div className="space-y-2">
+            {[0, 1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="skeleton w-full rounded-2xl"
+                style={{ height: 72, animationDelay: `${i * 0.1}s` }}
+              />
+            ))}
           </div>
         )}
 
         {me && threads !== null && threads.length === 0 && (
-          <div
-            className="text-center py-10 rounded-2xl"
-            style={{
-              background: "rgba(255,255,255,0.03)",
-              border: "1px solid rgba(255,255,255,0.05)",
-            }}
-          >
+          <div className="glass-subtle text-center py-10 rounded-2xl">
             <p className="text-sm" style={{ color: "#AAA" }}>
               No conversations yet.
             </p>
@@ -181,11 +166,7 @@ function ThreadRowCard({
     <button
       type="button"
       onClick={onClick}
-      className="w-full flex items-center gap-3 px-3 py-3 rounded-2xl mb-2 cursor-pointer text-left"
-      style={{
-        background: "rgba(255,255,255,0.04)",
-        border: "1px solid rgba(255,255,255,0.06)",
-      }}
+      className="glass press lift w-full flex items-center gap-3 px-3 py-3 rounded-2xl mb-2 cursor-pointer text-left"
     >
       <div
         className="flex items-center justify-center text-sm font-bold flex-shrink-0"

@@ -231,10 +231,8 @@ function Header({ step, onBack }: { step: Step; onBack: () => void }) {
       <button
         onClick={onBack}
         aria-label="Back"
-        className="flex items-center justify-center cursor-pointer"
+        className="glass-subtle press flex items-center justify-center cursor-pointer"
         style={{
-          background: "rgba(255,255,255,0.06)",
-          border: "none",
           color: "#fff",
           width: 40,
           height: 40,
@@ -339,14 +337,19 @@ function ModeCard({
     <button
       type="button"
       onClick={onClick}
-      className="w-full text-left rounded-2xl p-4 mb-3 cursor-pointer transition-all duration-200"
+      className="press w-full text-left rounded-2xl p-4 mb-3 cursor-pointer transition-all duration-300"
       style={{
         background: active
-          ? "linear-gradient(135deg, rgba(168,85,247,0.12), rgba(236,72,153,0.12))"
+          ? "linear-gradient(135deg, rgba(168,85,247,0.14), rgba(236,72,153,0.12))"
           : "rgba(255,255,255,0.04)",
+        backdropFilter: "blur(16px) saturate(150%)",
+        WebkitBackdropFilter: "blur(16px) saturate(150%)",
         border: active
-          ? "1px solid rgba(168,85,247,0.4)"
-          : "1px solid rgba(255,255,255,0.06)",
+          ? "1px solid rgba(168,85,247,0.45)"
+          : "1px solid rgba(255,255,255,0.07)",
+        boxShadow: active
+          ? "inset 0 1px 0 rgba(255,255,255,0.12), 0 0 24px rgba(168,85,247,0.18)"
+          : "inset 0 1px 0 rgba(255,255,255,0.06)",
       }}
     >
       <div className="flex items-start gap-3">
@@ -412,8 +415,8 @@ function DetailsStep({
           value={draft.title}
           onChange={(e) => set("title", e.target.value)}
           placeholder="Atlanta Tech Gala 2026"
-          className="w-full px-4 py-3.5 rounded-xl text-sm outline-none"
-          style={inputStyle}
+          className="glass-input w-full px-4 py-3.5 rounded-xl text-sm outline-none"
+          style={{ fontFamily: "var(--font-body)" }}
         />
       </Field>
 
@@ -423,8 +426,8 @@ function DetailsStep({
             type="date"
             value={draft.date}
             onChange={(e) => set("date", e.target.value)}
-            className="w-full px-3 py-3.5 rounded-xl text-sm outline-none"
-            style={inputStyle}
+            className="glass-input w-full px-3 py-3.5 rounded-xl text-sm outline-none"
+            style={{ fontFamily: "var(--font-body)" }}
           />
         </Field>
         <Field label="Time" icon="🕐">
@@ -433,8 +436,8 @@ function DetailsStep({
             value={draft.time}
             onChange={(e) => set("time", e.target.value)}
             placeholder="7:00 PM"
-            className="w-full px-3 py-3.5 rounded-xl text-sm outline-none"
-            style={inputStyle}
+            className="glass-input w-full px-3 py-3.5 rounded-xl text-sm outline-none"
+            style={{ fontFamily: "var(--font-body)" }}
           />
         </Field>
       </div>
@@ -445,8 +448,8 @@ function DetailsStep({
           value={draft.location}
           onChange={(e) => set("location", e.target.value)}
           placeholder="The Gathering Spot, Atlanta"
-          className="w-full px-4 py-3.5 rounded-xl text-sm outline-none"
-          style={inputStyle}
+          className="glass-input w-full px-4 py-3.5 rounded-xl text-sm outline-none"
+          style={{ fontFamily: "var(--font-body)" }}
         />
       </Field>
 
@@ -470,12 +473,15 @@ function DetailsStep({
                       GRADIENT_THEMES.length,
                   });
                 }}
-                className="text-[13px] cursor-pointer"
+                className="press text-[13px] cursor-pointer"
                 style={{
                   background: active
                     ? "linear-gradient(135deg, #A855F7, #EC4899)"
                     : "rgba(255,255,255,0.06)",
                   border: "none",
+                  boxShadow: active
+                    ? "inset 0 1px 0 rgba(255,255,255,0.2), 0 3px 12px rgba(168,85,247,0.3)"
+                    : "none",
                   padding: "8px 14px",
                   borderRadius: 14,
                   color: active ? "#fff" : "#999",
@@ -498,7 +504,7 @@ function DetailsStep({
                 key={v}
                 type="button"
                 onClick={() => toggleVibe(v)}
-                className="text-[13px] cursor-pointer transition-all duration-200"
+                className="press text-[13px] cursor-pointer transition-all duration-200"
                 style={{
                   background: active
                     ? "rgba(168,85,247,0.2)"
@@ -525,8 +531,8 @@ function DetailsStep({
           onChange={(e) => set("description", e.target.value)}
           placeholder="Tell people what makes this special…"
           rows={3}
-          className="w-full p-3.5 rounded-xl text-sm outline-none resize-none"
-          style={inputStyle}
+          className="glass-input w-full p-3.5 rounded-xl text-sm outline-none resize-none"
+          style={{ fontFamily: "var(--font-body)" }}
         />
       </Field>
 
@@ -536,8 +542,8 @@ function DetailsStep({
           onChange={(e) => set("note", e.target.value)}
           placeholder="My partner can't make it…"
           rows={3}
-          className="w-full p-3.5 rounded-xl text-sm outline-none resize-none"
-          style={inputStyle}
+          className="glass-input w-full p-3.5 rounded-xl text-sm outline-none resize-none"
+          style={{ fontFamily: "var(--font-body)" }}
         />
       </Field>
 
@@ -547,8 +553,8 @@ function DetailsStep({
           value={draft.dressCode}
           onChange={(e) => set("dressCode", e.target.value)}
           placeholder="Smart Casual"
-          className="w-full px-4 py-3.5 rounded-xl text-sm outline-none"
-          style={inputStyle}
+          className="glass-input w-full px-4 py-3.5 rounded-xl text-sm outline-none"
+          style={{ fontFamily: "var(--font-body)" }}
         />
       </Field>
 
@@ -644,7 +650,15 @@ function ReviewStep({
             <div className="text-[12px] mt-0.5 opacity-90">📍 {draft.location}</div>
           )}
         </div>
-        <div className="p-4" style={{ background: "rgba(20,20,30,0.95)" }}>
+        <div
+          className="p-4"
+          style={{
+            background: "rgba(18,18,28,0.7)",
+            backdropFilter: "blur(24px) saturate(160%)",
+            WebkitBackdropFilter: "blur(24px) saturate(160%)",
+            borderTop: "1px solid rgba(255,255,255,0.07)",
+          }}
+        >
           {draft.note && (
             <p className="text-[13px] italic" style={{ color: "#CCC" }}>
               &ldquo;{draft.note}&rdquo;
@@ -671,13 +685,7 @@ function ReviewStep({
         </div>
       </div>
 
-      <div
-        className="rounded-2xl p-4 mb-6"
-        style={{
-          background: "rgba(255,255,255,0.04)",
-          border: "1px solid rgba(255,255,255,0.06)",
-        }}
-      >
+      <div className="glass rounded-2xl p-4 mb-6">
         <div
           className="text-[11px] uppercase tracking-[2px] mb-2"
           style={{ color: "#888", fontFamily: "var(--font-mono)" }}
@@ -716,14 +724,8 @@ function ReviewStep({
         type="button"
         onClick={onSubmit}
         disabled={submitting}
-        className="w-full py-[18px] rounded-2xl text-base font-bold cursor-pointer disabled:opacity-50 disabled:cursor-wait"
-        style={{
-          background: "linear-gradient(135deg, #A855F7, #EC4899)",
-          border: "none",
-          color: "#fff",
-          boxShadow: "0 8px 30px rgba(168,85,247,0.4)",
-          fontFamily: "var(--font-body)",
-        }}
+        className="btn-gradient press w-full py-[18px] rounded-2xl text-base font-bold cursor-pointer disabled:opacity-50 disabled:cursor-wait"
+        style={{ fontFamily: "var(--font-body)" }}
       >
         {submitting
           ? (mode === "host_paid" ? "Opening checkout…" : "✨ Posting…")
@@ -755,13 +757,6 @@ function Field({
   );
 }
 
-const inputStyle: React.CSSProperties = {
-  background: "rgba(255,255,255,0.04)",
-  border: "1px solid rgba(255,255,255,0.08)",
-  color: "#fff",
-  fontFamily: "var(--font-body)",
-};
-
 function PrimaryButton({
   children,
   onClick,
@@ -776,13 +771,8 @@ function PrimaryButton({
       type="button"
       onClick={onClick}
       disabled={disabled || !onClick}
-      className="w-full py-4 rounded-2xl mt-4 font-semibold text-base cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-      style={{
-        background: "linear-gradient(135deg, #A855F7, #EC4899)",
-        border: "none",
-        color: "#fff",
-        fontFamily: "var(--font-body)",
-      }}
+      className="btn-gradient press w-full py-4 rounded-2xl mt-4 font-semibold text-base cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+      style={{ fontFamily: "var(--font-body)" }}
     >
       {children}
     </button>

@@ -43,20 +43,38 @@ export default function ReviewModal({
 
   return (
     <div
-      className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center"
-      style={{ background: "rgba(0,0,0,0.78)", backdropFilter: "blur(6px)" }}
+      className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center animate-fade-in"
+      style={{
+        background: "rgba(0,0,0,0.6)",
+        backdropFilter: "blur(12px) saturate(120%)",
+        WebkitBackdropFilter: "blur(12px) saturate(120%)",
+      }}
       onClick={onCancel}
     >
       <div
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-[430px] rounded-t-3xl sm:rounded-3xl overflow-hidden"
         style={{
-          background: "linear-gradient(180deg, #15151E, #0A0A0F)",
-          border: "1px solid rgba(255,255,255,0.08)",
+          background:
+            "linear-gradient(180deg, rgba(26,26,38,0.92), rgba(12,12,18,0.95))",
+          backdropFilter: "blur(32px) saturate(180%)",
+          WebkitBackdropFilter: "blur(32px) saturate(180%)",
+          border: "1px solid rgba(255,255,255,0.1)",
+          boxShadow:
+            "inset 0 1px 0 rgba(255,255,255,0.12), 0 -12px 48px rgba(0,0,0,0.5)",
           maxHeight: "90vh",
-          animation: "slideUp 0.4s ease-out",
+          animation: "slideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1)",
         }}
       >
+        <div
+          aria-hidden
+          className="mx-auto mt-2.5 rounded-full sm:hidden"
+          style={{
+            width: 36,
+            height: 4,
+            background: "rgba(255,255,255,0.18)",
+          }}
+        />
         <div className="px-5 pt-5 pb-3">
           <div
             className="text-[11px] uppercase tracking-[2px] mb-1"
@@ -159,13 +177,8 @@ export default function ReviewModal({
               onChange={(e) => setNote(e.target.value)}
               placeholder="One line they'd remember the night by…"
               rows={2}
-              className="w-full p-3 rounded-xl text-sm outline-none resize-none"
-              style={{
-                background: "rgba(255,255,255,0.04)",
-                border: "1px solid rgba(255,255,255,0.08)",
-                color: "#fff",
-                fontFamily: "var(--font-body)",
-              }}
+              className="glass-input w-full p-3 rounded-xl text-sm outline-none resize-none"
+              style={{ fontFamily: "var(--font-body)" }}
             />
           </section>
 
@@ -180,13 +193,8 @@ export default function ReviewModal({
             type="button"
             onClick={onCancel}
             disabled={submitting}
-            className="px-4 py-3 rounded-xl text-sm font-semibold cursor-pointer flex-shrink-0 disabled:opacity-50"
-            style={{
-              background: "rgba(255,255,255,0.06)",
-              border: "1px solid rgba(255,255,255,0.08)",
-              color: "#CCC",
-              fontFamily: "var(--font-body)",
-            }}
+            className="glass-subtle press px-4 py-3 rounded-xl text-sm font-semibold cursor-pointer flex-shrink-0 disabled:opacity-50"
+            style={{ color: "#CCC", fontFamily: "var(--font-body)" }}
           >
             Cancel
           </button>
@@ -202,14 +210,8 @@ export default function ReviewModal({
               })
             }
             disabled={submitting}
-            className="flex-1 py-3 rounded-xl text-base font-bold cursor-pointer disabled:opacity-50 disabled:cursor-wait"
-            style={{
-              background: "linear-gradient(135deg, #A855F7, #EC4899)",
-              border: "none",
-              color: "#fff",
-              boxShadow: "0 6px 20px rgba(168,85,247,0.35)",
-              fontFamily: "var(--font-body)",
-            }}
+            className="btn-gradient press flex-1 py-3 rounded-xl text-base font-bold cursor-pointer disabled:opacity-50 disabled:cursor-wait"
+            style={{ fontFamily: "var(--font-body)" }}
           >
             {submitting
               ? "✨ Awarding…"
@@ -239,10 +241,13 @@ function EndorsementToggle({
     <button
       type="button"
       onClick={onToggle}
-      className="w-full flex items-center gap-3 px-3 py-3 rounded-xl mb-2 cursor-pointer text-left transition-all duration-150"
+      className="press w-full flex items-center gap-3 px-3 py-3 rounded-xl mb-2 cursor-pointer text-left transition-all duration-300"
       style={{
         background: active ? `${color}15` : "rgba(255,255,255,0.04)",
         border: active ? `1px solid ${color}80` : "1px solid rgba(255,255,255,0.06)",
+        boxShadow: active
+          ? `inset 0 1px 0 rgba(255,255,255,0.1), 0 0 20px ${color}25`
+          : "inset 0 1px 0 rgba(255,255,255,0.05)",
       }}
     >
       <span

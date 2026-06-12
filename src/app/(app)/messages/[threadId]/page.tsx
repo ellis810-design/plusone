@@ -167,18 +167,19 @@ export default function ThreadPage({
         className="relative px-5 pt-5 pb-3 flex items-center gap-3"
         style={{
           zIndex: 1,
-          background: "rgba(10,10,15,0.85)",
-          backdropFilter: "blur(12px)",
-          borderBottom: "1px solid rgba(255,255,255,0.06)",
+          background: "rgba(12,12,18,0.7)",
+          backdropFilter: "blur(28px) saturate(170%)",
+          WebkitBackdropFilter: "blur(28px) saturate(170%)",
+          borderBottom: "1px solid rgba(255,255,255,0.08)",
+          boxShadow: "inset 0 -1px 0 rgba(255,255,255,0.03)",
+          paddingTop: "calc(20px + env(safe-area-inset-top, 0px))",
         }}
       >
         <button
           onClick={() => router.push("/messages")}
           aria-label="Back"
-          className="flex items-center justify-center cursor-pointer"
+          className="glass-subtle press flex items-center justify-center cursor-pointer"
           style={{
-            background: "rgba(255,255,255,0.06)",
-            border: "none",
             color: "#fff",
             width: 38,
             height: 38,
@@ -254,11 +255,19 @@ export default function ThreadPage({
                   className={`flex ${mine ? "justify-end" : "justify-start"}`}
                 >
                   <div
-                    className="max-w-[78%] px-3.5 py-2.5 text-[14px] leading-snug whitespace-pre-wrap"
+                    className="max-w-[78%] px-3.5 py-2.5 text-[14px] leading-snug whitespace-pre-wrap animate-scale-in"
                     style={{
                       background: mine
                         ? "linear-gradient(135deg, #A855F7, #EC4899)"
-                        : "rgba(255,255,255,0.06)",
+                        : "rgba(255,255,255,0.07)",
+                      backdropFilter: mine ? undefined : "blur(12px)",
+                      WebkitBackdropFilter: mine ? undefined : "blur(12px)",
+                      border: mine
+                        ? "none"
+                        : "1px solid rgba(255,255,255,0.08)",
+                      boxShadow: mine
+                        ? "inset 0 1px 0 rgba(255,255,255,0.2), 0 3px 12px rgba(168,85,247,0.25)"
+                        : "inset 0 1px 0 rgba(255,255,255,0.07)",
                       color: "#fff",
                       borderRadius: mine
                         ? "18px 18px 4px 18px"
@@ -278,8 +287,10 @@ export default function ThreadPage({
         className="relative px-3 py-3 flex items-end gap-2"
         style={{
           zIndex: 1,
-          background: "rgba(10,10,15,0.95)",
-          borderTop: "1px solid rgba(255,255,255,0.06)",
+          background: "rgba(12,12,18,0.7)",
+          backdropFilter: "blur(28px) saturate(170%)",
+          WebkitBackdropFilter: "blur(28px) saturate(170%)",
+          borderTop: "1px solid rgba(255,255,255,0.08)",
           paddingBottom: "max(env(safe-area-inset-bottom, 12px), 12px)",
         }}
       >
@@ -294,11 +305,8 @@ export default function ThreadPage({
           }}
           placeholder="Message…"
           rows={1}
-          className="flex-1 px-3.5 py-2.5 rounded-2xl text-[14px] outline-none resize-none"
+          className="glass-input flex-1 px-3.5 py-2.5 rounded-2xl text-[14px] outline-none resize-none"
           style={{
-            background: "rgba(255,255,255,0.06)",
-            border: "1px solid rgba(255,255,255,0.08)",
-            color: "#fff",
             fontFamily: "var(--font-body)",
             maxHeight: 120,
           }}
@@ -307,11 +315,8 @@ export default function ThreadPage({
           type="button"
           onClick={onSend}
           disabled={sending || !body.trim()}
-          className="px-4 py-2.5 rounded-2xl cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          className="btn-gradient press px-4 py-2.5 rounded-2xl cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           style={{
-            background: "linear-gradient(135deg, #A855F7, #EC4899)",
-            border: "none",
-            color: "#fff",
             fontFamily: "var(--font-mono)",
             fontSize: 12,
             letterSpacing: 1.5,

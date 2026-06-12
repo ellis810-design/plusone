@@ -147,26 +147,19 @@ export default function CommunityPage() {
         )}
 
         {feed === null && !error && (
-          <div className="text-center py-12">
-            <div
-              className="text-4xl animate-pulse-slow"
-              style={{
-                filter: "drop-shadow(0 0 14px rgba(245,194,66,0.45))",
-              }}
-            >
-              ✦
-            </div>
+          <div className="space-y-3">
+            {[0, 1, 2].map((i) => (
+              <div
+                key={i}
+                className="skeleton w-full rounded-2xl"
+                style={{ height: 120, animationDelay: `${i * 0.12}s` }}
+              />
+            ))}
           </div>
         )}
 
         {feed !== null && feed.length === 0 && (
-          <div
-            className="text-center py-10 mt-4 rounded-2xl"
-            style={{
-              background: "rgba(255,255,255,0.03)",
-              border: "1px solid rgba(255,255,255,0.05)",
-            }}
-          >
+          <div className="glass-subtle text-center py-10 mt-4 rounded-2xl">
             <p className="text-sm" style={{ color: "#AAA" }}>
               No posts yet — be the first.
             </p>
@@ -214,25 +207,14 @@ function Composer({
   disabled: boolean;
 }) {
   return (
-    <div
-      className="rounded-2xl p-3 mb-5"
-      style={{
-        background: "rgba(255,255,255,0.04)",
-        border: "1px solid rgba(255,255,255,0.06)",
-      }}
-    >
+    <div className="glass rounded-2xl p-3 mb-5">
       <textarea
         value={body}
         onChange={(e) => onChange(e.target.value)}
         placeholder="What's lighting up your week?"
         rows={3}
-        className="w-full p-3 rounded-xl text-sm outline-none resize-none"
-        style={{
-          background: "rgba(255,255,255,0.04)",
-          border: "1px solid rgba(255,255,255,0.06)",
-          color: "#fff",
-          fontFamily: "var(--font-body)",
-        }}
+        className="glass-input w-full p-3 rounded-xl text-sm outline-none resize-none"
+        style={{ fontFamily: "var(--font-body)" }}
       />
       <div className="flex justify-between items-center mt-2 px-1">
         <span
@@ -245,13 +227,8 @@ function Composer({
           type="button"
           onClick={onPost}
           disabled={disabled || body.trim().length === 0 || body.length > 500}
-          className="text-[12px] uppercase tracking-wider px-4 py-2 rounded-lg cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-          style={{
-            background: "linear-gradient(135deg, #A855F7, #EC4899)",
-            border: "none",
-            color: "#fff",
-            fontFamily: "var(--font-mono)",
-          }}
+          className="btn-gradient press text-[12px] uppercase tracking-wider px-4 py-2 rounded-lg cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          style={{ fontFamily: "var(--font-mono)" }}
         >
           {disabled ? "Posting…" : "Post"}
         </button>
@@ -265,12 +242,7 @@ function SignInPrompt({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="w-full text-left rounded-2xl p-4 mb-5 cursor-pointer"
-      style={{
-        background:
-          "linear-gradient(135deg, rgba(168,85,247,0.08), rgba(236,72,153,0.08))",
-        border: "1px solid rgba(168,85,247,0.2)",
-      }}
+      className="glass-purple press w-full text-left rounded-2xl p-4 mb-5 cursor-pointer"
     >
       <div className="text-[14px] font-semibold">Sign in to post + earn sparks</div>
       <div className="text-[12px] mt-1" style={{ color: "#AAA" }}>
@@ -373,12 +345,8 @@ function PostCard({
 
   return (
     <article
-      className="rounded-2xl p-4 mb-3"
-      style={{
-        background: "rgba(255,255,255,0.04)",
-        border: "1px solid rgba(255,255,255,0.06)",
-        animation: "slideUp 0.35s ease-out",
-      }}
+      className="glass rounded-2xl p-4 mb-3"
+      style={{ animation: "slideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1)" }}
     >
       <header className="flex items-center gap-3 mb-3">
         <button
@@ -419,13 +387,8 @@ function PostCard({
           <button
             type="button"
             onClick={() => onMessage(row.author.id)}
-            className="text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-lg cursor-pointer flex-shrink-0"
-            style={{
-              background: "rgba(255,255,255,0.06)",
-              border: "1px solid rgba(255,255,255,0.1)",
-              color: "#CCC",
-              fontFamily: "var(--font-mono)",
-            }}
+            className="glass-subtle press text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-lg cursor-pointer flex-shrink-0"
+            style={{ color: "#CCC", fontFamily: "var(--font-mono)" }}
           >
             Message
           </button>
@@ -534,25 +497,15 @@ function PostCard({
                     onChange={(e) => setCommentBody(e.target.value)}
                     placeholder="Add a comment…"
                     rows={1}
-                    className="flex-1 px-3 py-2 rounded-lg text-[13px] outline-none resize-none"
-                    style={{
-                      background: "rgba(255,255,255,0.04)",
-                      border: "1px solid rgba(255,255,255,0.06)",
-                      color: "#fff",
-                      fontFamily: "var(--font-body)",
-                    }}
+                    className="glass-input flex-1 px-3 py-2 rounded-lg text-[13px] outline-none resize-none"
+                    style={{ fontFamily: "var(--font-body)" }}
                   />
                   <button
                     type="button"
                     onClick={onComment}
                     disabled={commenting || !commentBody.trim()}
-                    className="text-[11px] uppercase tracking-wider px-3 py-2 rounded-lg cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                    style={{
-                      background: "linear-gradient(135deg, #A855F7, #EC4899)",
-                      border: "none",
-                      color: "#fff",
-                      fontFamily: "var(--font-mono)",
-                    }}
+                    className="btn-gradient press text-[11px] uppercase tracking-wider px-3 py-2 rounded-lg cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                    style={{ fontFamily: "var(--font-mono)" }}
                   >
                     {commenting ? "…" : "Send"}
                   </button>

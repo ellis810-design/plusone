@@ -127,14 +127,8 @@ export default function ProfileHero({
         <button
           type="button"
           onClick={onRequestClick}
-          className="w-full mt-5 py-3 rounded-xl text-sm font-bold cursor-pointer"
-          style={{
-            background: "linear-gradient(135deg, #A855F7, #EC4899)",
-            border: "none",
-            color: "#fff",
-            boxShadow: "0 6px 22px rgba(168,85,247,0.4)",
-            fontFamily: "var(--font-body)",
-          }}
+          className="btn-gradient press w-full mt-5 py-3 rounded-xl text-sm font-bold cursor-pointer"
+          style={{ fontFamily: "var(--font-body)" }}
         >
           ✦ {profile.display_name.split(/\s+/)[0]} is looking — Request to be their +1
         </button>
@@ -144,13 +138,8 @@ export default function ProfileHero({
         <button
           type="button"
           onClick={onMessageClick}
-          className="w-full mt-3 py-2.5 rounded-xl text-sm font-semibold cursor-pointer"
-          style={{
-            background: "rgba(255,255,255,0.06)",
-            border: "1px solid rgba(255,255,255,0.1)",
-            color: "#CCC",
-            fontFamily: "var(--font-body)",
-          }}
+          className="glass-subtle press w-full mt-3 py-2.5 rounded-xl text-sm font-semibold cursor-pointer"
+          style={{ color: "#CCC", fontFamily: "var(--font-body)" }}
         >
           💬 Message {profile.display_name.split(/\s+/)[0]}
         </button>

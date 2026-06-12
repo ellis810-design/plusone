@@ -22,18 +22,18 @@ export default function BottomNav() {
       <button
         key={item.id}
         onClick={() => router.push(item.id)}
-        className="bg-transparent border-none cursor-pointer flex flex-col items-center gap-1 transition-all duration-200"
+        className="press bg-transparent border-none cursor-pointer flex flex-col items-center gap-1 px-3 py-1 rounded-2xl transition-all duration-300"
         style={{
           opacity: isActive ? 1 : 0.55,
           transform: isActive ? "translateY(-2px)" : "none",
         }}
       >
         <span
-          className="text-[20px]"
+          className="text-[20px] transition-all duration-300"
           style={{
             color: isActive ? "#F5C242" : "#CCC",
             textShadow: isActive
-              ? "0 0 12px rgba(245,194,66,0.65)"
+              ? "0 0 14px rgba(245,194,66,0.7)"
               : "none",
           }}
         >
@@ -54,38 +54,37 @@ export default function BottomNav() {
 
   return (
     <div
-      className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] flex items-center justify-around z-50"
-      style={{
-        background: "rgba(10,10,15,0.95)",
-        backdropFilter: "blur(20px)",
-        borderTop: "1px solid rgba(255,255,255,0.06)",
-        padding: "8px 16px 28px",
-      }}
+      className="fixed left-1/2 -translate-x-1/2 w-full max-w-[430px] z-50 px-4 pointer-events-none"
+      style={{ bottom: "calc(10px + env(safe-area-inset-bottom, 0px))" }}
     >
-      {LEFT_ITEMS.map(renderItem)}
-
-      <button
-        key="post"
-        onClick={() => router.push("/post")}
-        aria-label="Create"
-        className="cursor-pointer flex items-center justify-center transition-transform duration-200 hover:scale-110"
-        style={{
-          width: 56,
-          height: 56,
-          borderRadius: "50%",
-          background: "linear-gradient(135deg, #A855F7, #EC4899)",
-          border: "none",
-          color: "#fff",
-          fontSize: 28,
-          fontWeight: 700,
-          boxShadow: "0 4px 22px rgba(168,85,247,0.45)",
-          marginTop: -20,
-        }}
+      <div
+        className="glass-strong pointer-events-auto flex items-center justify-around rounded-[28px]"
+        style={{ padding: "10px 12px" }}
       >
-        +
-      </button>
+        {LEFT_ITEMS.map(renderItem)}
 
-      {RIGHT_ITEMS.map(renderItem)}
+        <button
+          key="post"
+          onClick={() => router.push("/post")}
+          aria-label="Create"
+          className="press animate-glow-pulse cursor-pointer flex items-center justify-center"
+          style={{
+            width: 56,
+            height: 56,
+            borderRadius: "50%",
+            background: "linear-gradient(135deg, #A855F7, #EC4899)",
+            border: "none",
+            color: "#fff",
+            fontSize: 28,
+            fontWeight: 700,
+            marginTop: -26,
+          }}
+        >
+          +
+        </button>
+
+        {RIGHT_ITEMS.map(renderItem)}
+      </div>
     </div>
   );
 }

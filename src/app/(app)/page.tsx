@@ -107,13 +107,15 @@ export default function FeedPage() {
           <button
             onClick={() => router.push("/profile")}
             aria-label="Your profile"
-            className="flex items-center justify-center text-xs font-bold cursor-pointer"
+            className="press flex items-center justify-center text-xs font-bold cursor-pointer"
             style={{
               width: 40,
               height: 40,
               borderRadius: "50%",
               background: "linear-gradient(135deg, #A855F7, #EC4899)",
               color: "#fff",
+              boxShadow:
+                "inset 0 1px 0 rgba(255,255,255,0.25), 0 4px 16px rgba(168,85,247,0.35)",
             }}
           >
             ME
@@ -127,18 +129,7 @@ export default function FeedPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by handle or name…"
-            className="w-full pl-10 pr-4 py-3.5 rounded-2xl text-sm outline-none"
-            style={{
-              background: "rgba(255,255,255,0.06)",
-              border: "1px solid rgba(255,255,255,0.08)",
-              color: "#fff",
-            }}
-            onFocus={(e) =>
-              (e.target.style.borderColor = "rgba(168,85,247,0.4)")
-            }
-            onBlur={(e) =>
-              (e.target.style.borderColor = "rgba(255,255,255,0.08)")
-            }
+            className="glass-input w-full pl-10 pr-4 py-3.5 rounded-2xl text-sm outline-none"
           />
           <span
             className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[15px]"
@@ -163,14 +154,7 @@ export default function FeedPage() {
           />
         ) : (
           <>
-            <div
-              className="mb-4 px-4 py-3 rounded-2xl"
-              style={{
-                background:
-                  "linear-gradient(135deg, rgba(245,194,66,0.08), rgba(236,72,153,0.08))",
-                border: "1px solid rgba(245,194,66,0.18)",
-              }}
-            >
+            <div className="glass-gold mb-4 px-4 py-3 rounded-2xl animate-fade-in">
               <div
                 className="text-[12px] uppercase tracking-[2px]"
                 style={{ color: "#F0C97A", fontFamily: "var(--font-mono)" }}
@@ -187,26 +171,19 @@ export default function FeedPage() {
             {error && <p className="text-sm text-red-400">{error}</p>}
 
             {rows === null && !error && (
-              <div className="text-center py-12">
-                <div
-                  className="text-4xl animate-pulse-slow"
-                  style={{
-                    filter: "drop-shadow(0 0 14px rgba(245,194,66,0.45))",
-                  }}
-                >
-                  ✦
-                </div>
+              <div className="space-y-4">
+                {[0, 1, 2].map((i) => (
+                  <div
+                    key={i}
+                    className="skeleton w-full rounded-2xl"
+                    style={{ height: 150, animationDelay: `${i * 0.12}s` }}
+                  />
+                ))}
               </div>
             )}
 
             {rows !== null && rows.length === 0 && (
-              <div
-                className="text-center py-10 rounded-2xl"
-                style={{
-                  background: "rgba(255,255,255,0.03)",
-                  border: "1px solid rgba(255,255,255,0.05)",
-                }}
-              >
+              <div className="glass-subtle text-center py-10 rounded-2xl">
                 <p className="text-sm" style={{ color: "#AAA" }}>
                   No one&apos;s looking right now.
                 </p>
@@ -260,11 +237,7 @@ function SearchResults({
             <button
               type="button"
               onClick={() => onPick(p)}
-              className="w-full flex items-center gap-3 px-3 py-3 rounded-xl cursor-pointer text-left"
-              style={{
-                background: "rgba(255,255,255,0.04)",
-                border: "1px solid rgba(255,255,255,0.06)",
-              }}
+              className="glass-subtle press w-full flex items-center gap-3 px-3 py-3 rounded-xl cursor-pointer text-left"
             >
               <div
                 className="flex items-center justify-center text-sm font-bold flex-shrink-0"
@@ -341,16 +314,16 @@ function FeedCard({
     <button
       type="button"
       onClick={onClick}
-      className="w-full text-left rounded-2xl overflow-hidden mb-4 cursor-pointer relative"
+      className="press lift w-full text-left rounded-3xl overflow-hidden mb-4 cursor-pointer relative"
       style={{
         border: boosted
           ? "1px solid rgba(245,194,66,0.4)"
-          : "1px solid rgba(255,255,255,0.06)",
+          : "1px solid rgba(255,255,255,0.08)",
         background: "rgba(255,255,255,0.02)",
-        animation: "slideUp 0.35s ease-out",
+        animation: "slideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1)",
         boxShadow: boosted
-          ? "0 8px 36px rgba(245,194,66,0.18)"
-          : "0 6px 22px rgba(0,0,0,0.3)",
+          ? "inset 0 1px 0 rgba(255,255,255,0.1), 0 8px 36px rgba(245,194,66,0.18)"
+          : "inset 0 1px 0 rgba(255,255,255,0.08), 0 8px 28px rgba(0,0,0,0.35)",
       }}
     >
       {boosted && (
@@ -406,7 +379,12 @@ function FeedCard({
 
       <div
         className="px-4 py-3 flex items-center gap-3"
-        style={{ background: "rgba(20,20,30,0.95)" }}
+        style={{
+          background: "rgba(18,18,28,0.7)",
+          backdropFilter: "blur(24px) saturate(160%)",
+          WebkitBackdropFilter: "blur(24px) saturate(160%)",
+          borderTop: "1px solid rgba(255,255,255,0.07)",
+        }}
       >
         {/* Avatar + name row routes to the host profile, separate from
             the surrounding card click which goes to the event. */}
@@ -455,6 +433,8 @@ function FeedCard({
             color: "#fff",
             background: "linear-gradient(135deg, #A855F7, #EC4899)",
             fontFamily: "var(--font-mono)",
+            boxShadow:
+              "inset 0 1px 0 rgba(255,255,255,0.25), 0 3px 12px rgba(168,85,247,0.35)",
           }}
         >
           See Event

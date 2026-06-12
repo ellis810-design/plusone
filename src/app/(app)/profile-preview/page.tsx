@@ -96,11 +96,7 @@ export default function ProfilePreviewPage() {
           ].map((row) => (
             <li
               key={row.title}
-              className="rounded-2xl p-4 flex items-center justify-between"
-              style={{
-                background: "rgba(255,255,255,0.04)",
-                border: "1px solid rgba(255,255,255,0.06)",
-              }}
+              className="glass rounded-2xl p-4 flex items-center justify-between"
             >
               <div>
                 <div className="text-[14px] font-semibold">{row.title}</div>

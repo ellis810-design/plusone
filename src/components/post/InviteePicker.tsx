@@ -84,12 +84,7 @@ export default function InviteePicker({ excludeUserId, selected, onSelect }: Pro
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="e.g. lawrencen, maya, devon"
-          className="w-full px-4 py-3.5 rounded-xl text-sm outline-none"
-          style={{
-            background: "rgba(255,255,255,0.06)",
-            border: "1px solid rgba(255,255,255,0.08)",
-            color: "#fff",
-          }}
+          className="glass-input w-full px-4 py-3.5 rounded-xl text-sm outline-none"
           autoFocus
         />
         <span
@@ -137,14 +132,19 @@ function ProfileRow({
     <button
       type="button"
       onClick={onClick}
-      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer text-left transition-colors duration-150"
+      className="press w-full flex items-center gap-3 px-3 py-2.5 rounded-xl cursor-pointer text-left transition-colors duration-150"
       style={{
         background: selected
           ? "rgba(245,194,66,0.08)"
           : "rgba(255,255,255,0.04)",
+        backdropFilter: "blur(12px)",
+        WebkitBackdropFilter: "blur(12px)",
         border: selected
           ? "1px solid rgba(245,194,66,0.4)"
-          : "1px solid rgba(255,255,255,0.06)",
+          : "1px solid rgba(255,255,255,0.07)",
+        boxShadow: selected
+          ? "inset 0 1px 0 rgba(255,255,255,0.1), 0 0 20px rgba(245,194,66,0.12)"
+          : "inset 0 1px 0 rgba(255,255,255,0.06)",
       }}
     >
       <div

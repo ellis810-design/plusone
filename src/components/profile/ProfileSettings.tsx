@@ -53,13 +53,8 @@ export default function ProfileSettings({ referralCode, onSignOut, isBoosted }: 
         <button
           onClick={handleBoost}
           disabled={boosting}
-          className="w-full mb-6 py-4 rounded-2xl text-sm font-bold cursor-pointer disabled:opacity-50 disabled:cursor-wait flex items-center justify-between px-5"
-          style={{
-            background: "linear-gradient(135deg, rgba(245,194,66,0.12), rgba(245,120,30,0.10))",
-            border: "1px solid rgba(245,194,66,0.35)",
-            color: "#F5C242",
-            fontFamily: "var(--font-body)",
-          }}
+          className="glass-gold press w-full mb-6 py-4 rounded-2xl text-sm font-bold cursor-pointer disabled:opacity-50 disabled:cursor-wait flex items-center justify-between px-5"
+          style={{ color: "#F5C242", fontFamily: "var(--font-body)" }}
         >
           <span className="flex items-center gap-2">
             <span style={{ fontSize: 18 }}>⚡</span>
@@ -107,10 +102,13 @@ export default function ProfileSettings({ referralCode, onSignOut, isBoosted }: 
         <button
           onClick={handleSignOut}
           disabled={signingOut}
-          className="w-full mt-6 py-3.5 rounded-xl text-sm font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-wait"
+          className="press w-full mt-6 py-3.5 rounded-xl text-sm font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-wait"
           style={{
             background: "rgba(239,68,68,0.1)",
+            backdropFilter: "blur(12px)",
+            WebkitBackdropFilter: "blur(12px)",
             border: "1px solid rgba(239,68,68,0.2)",
+            boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06)",
             color: "#EF4444",
             fontFamily: "var(--font-body)",
           }}

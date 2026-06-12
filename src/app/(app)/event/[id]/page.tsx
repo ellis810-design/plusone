@@ -286,16 +286,18 @@ export default function EventDetailPage({
         />
         <button
           onClick={() => router.back()}
-          className="relative z-[1] flex items-center justify-center cursor-pointer"
+          className="press relative z-[1] flex items-center justify-center cursor-pointer"
           style={{
             background: "rgba(0,0,0,0.3)",
-            border: "none",
+            border: "1px solid rgba(255,255,255,0.15)",
             color: "#fff",
             width: 38,
             height: 38,
             borderRadius: "50%",
             fontSize: 16,
-            backdropFilter: "blur(10px)",
+            backdropFilter: "blur(16px) saturate(160%)",
+            WebkitBackdropFilter: "blur(16px) saturate(160%)",
+            boxShadow: "inset 0 1px 0 rgba(255,255,255,0.15)",
           }}
         >
           ←
@@ -363,13 +365,11 @@ export default function EventDetailPage({
               {event.vibes.map((v, i) => (
                 <span
                   key={i}
-                  className="text-[12px]"
+                  className="glass-subtle text-[12px]"
                   style={{
-                    background: "rgba(255,255,255,0.06)",
                     padding: "6px 12px",
                     borderRadius: 12,
                     color: "#DDD",
-                    border: "1px solid rgba(255,255,255,0.08)",
                   }}
                 >
                   {v}
@@ -486,25 +486,15 @@ function ActionArea({
             <button
               onClick={() => onDecline(myInvite.id)}
               disabled={acting}
-              className="flex-1 py-3.5 rounded-xl text-sm font-semibold cursor-pointer disabled:opacity-50"
-              style={{
-                background: "rgba(255,255,255,0.06)",
-                border: "1px solid rgba(255,255,255,0.08)",
-                color: "#CCC",
-              }}
+              className="glass-subtle press flex-1 py-3.5 rounded-xl text-sm font-semibold cursor-pointer disabled:opacity-50"
+              style={{ color: "#CCC" }}
             >
               Decline
             </button>
             <button
               onClick={() => onAccept(myInvite.id)}
               disabled={acting}
-              className="flex-[2] py-3.5 rounded-xl text-base font-bold cursor-pointer disabled:opacity-50"
-              style={{
-                background: "linear-gradient(135deg, #A855F7, #EC4899)",
-                border: "none",
-                color: "#fff",
-                boxShadow: "0 6px 22px rgba(168,85,247,0.4)",
-              }}
+              className="btn-gradient press flex-[2] py-3.5 rounded-xl text-base font-bold cursor-pointer disabled:opacity-50"
             >
               ✦ Accept the +1
             </button>
@@ -564,13 +554,7 @@ function ActionArea({
           <button
             onClick={onRequestToBePlusOne}
             disabled={acting}
-            className="w-full mt-3 py-3.5 rounded-xl text-base font-bold cursor-pointer disabled:opacity-50"
-            style={{
-              background: "linear-gradient(135deg, #A855F7, #EC4899)",
-              border: "none",
-              color: "#fff",
-              boxShadow: "0 6px 22px rgba(168,85,247,0.4)",
-            }}
+            className="btn-gradient press w-full mt-3 py-3.5 rounded-xl text-base font-bold cursor-pointer disabled:opacity-50"
           >
             ✦ Request to be their +1
           </button>
@@ -619,12 +603,13 @@ function HostActions({
             <button
               onClick={onOpenReview}
               disabled={acting}
-              className="w-full mt-4 py-3.5 rounded-xl text-base font-bold cursor-pointer disabled:opacity-50"
+              className="press w-full mt-4 py-3.5 rounded-xl text-base font-bold cursor-pointer disabled:opacity-50"
               style={{
                 background: "linear-gradient(135deg, #F5C242, #EC4899)",
                 border: "none",
                 color: "#fff",
-                boxShadow: "0 6px 22px rgba(245,194,66,0.35)",
+                boxShadow:
+                  "inset 0 1px 0 rgba(255,255,255,0.3), 0 6px 22px rgba(245,194,66,0.35)",
               }}
             >
               ✦ Reflect on +1
@@ -644,24 +629,13 @@ function HostActions({
           <ul className="space-y-2">
             {pendingRequests.map((r) => (
               <li key={r.invite.id}>
-                <div
-                  className="flex items-center gap-3 px-3 py-2.5 rounded-xl"
-                  style={{
-                    background: "rgba(255,255,255,0.04)",
-                    border: "1px solid rgba(255,255,255,0.06)",
-                  }}
-                >
+                <div className="glass-subtle flex items-center gap-3 px-3 py-2.5 rounded-xl">
                   <ProfileChipMini profile={r.counterpart} />
                   <button
                     onClick={() => onAcceptRequest(r.invite.id)}
                     disabled={acting}
-                    className="text-[11px] uppercase tracking-wider px-3 py-2 rounded-lg cursor-pointer flex-shrink-0 disabled:opacity-50"
-                    style={{
-                      background: "linear-gradient(135deg, #A855F7, #EC4899)",
-                      border: "none",
-                      color: "#fff",
-                      fontFamily: "var(--font-mono)",
-                    }}
+                    className="btn-gradient press text-[11px] uppercase tracking-wider px-3 py-2 rounded-lg cursor-pointer flex-shrink-0 disabled:opacity-50"
+                    style={{ fontFamily: "var(--font-mono)" }}
                   >
                     Pick
                   </button>
@@ -717,13 +691,7 @@ function ProfileChip({ profile }: { profile: Profile }) {
     .slice(0, 2)
     .toUpperCase();
   return (
-    <div
-      className="flex items-center gap-3 p-3 rounded-2xl"
-      style={{
-        background: "rgba(255,255,255,0.04)",
-        border: "1px solid rgba(255,255,255,0.06)",
-      }}
-    >
+    <div className="glass flex items-center gap-3 p-3 rounded-2xl">
       <div
         className="flex items-center justify-center text-base font-bold flex-shrink-0"
         style={{
@@ -815,6 +783,10 @@ function StatusTile({
       style={{
         background: palette.bg,
         border: `1px solid ${palette.border}`,
+        backdropFilter: "blur(20px) saturate(160%)",
+        WebkitBackdropFilter: "blur(20px) saturate(160%)",
+        boxShadow:
+          "inset 0 1px 0 rgba(255,255,255,0.1), 0 8px 32px rgba(0,0,0,0.3)",
       }}
     >
       <div

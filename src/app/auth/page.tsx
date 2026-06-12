@@ -65,14 +65,7 @@ export default function AuthPage() {
           </p>
         </div>
 
-        <div
-          className="rounded-2xl p-6 animate-slide-up"
-          style={{
-            background: "rgba(255,255,255,0.04)",
-            border: "1px solid rgba(255,255,255,0.06)",
-            backdropFilter: "blur(20px)",
-          }}
-        >
+        <div className="glass rounded-3xl p-6 animate-slide-up">
           {sent ? (
             <div className="text-center py-6 animate-fade-in">
               <div className="text-5xl mb-4">✦</div>
@@ -103,13 +96,8 @@ export default function AuthPage() {
               <button
                 type="button"
                 onClick={handleGoogle}
-                className="w-full py-3.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-3 cursor-pointer mb-5"
-                style={{
-                  background: "rgba(255,255,255,0.08)",
-                  border: "1px solid rgba(255,255,255,0.12)",
-                  color: "#fff",
-                  fontFamily: "var(--font-body)",
-                }}
+                className="glass-subtle press w-full py-3.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-3 cursor-pointer mb-5"
+                style={{ color: "#fff", fontFamily: "var(--font-body)" }}
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
                   <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" />
@@ -152,18 +140,7 @@ export default function AuthPage() {
                   placeholder="you@example.com"
                   required
                   autoFocus
-                  className="w-full px-4 py-3.5 rounded-xl text-sm outline-none transition-all duration-300"
-                  style={{
-                    background: "rgba(255,255,255,0.06)",
-                    border: "1px solid rgba(255,255,255,0.08)",
-                    color: "#fff",
-                  }}
-                  onFocus={(e) =>
-                    (e.target.style.borderColor = "rgba(168,85,247,0.4)")
-                  }
-                  onBlur={(e) =>
-                    (e.target.style.borderColor = "rgba(255,255,255,0.08)")
-                  }
+                  className="glass-input w-full px-4 py-3.5 rounded-xl text-sm outline-none"
                 />
               </div>
 
@@ -174,15 +151,7 @@ export default function AuthPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3.5 rounded-xl font-bold text-base transition-all duration-300 cursor-pointer disabled:opacity-50 disabled:cursor-wait"
-                style={{
-                  background: loading
-                    ? "rgba(168,85,247,0.3)"
-                    : "linear-gradient(135deg, #A855F7, #EC4899)",
-                  border: "none",
-                  color: "#fff",
-                  boxShadow: "0 8px 30px rgba(168,85,247,0.4)",
-                }}
+                className="btn-gradient press w-full py-3.5 rounded-xl font-bold text-base cursor-pointer disabled:opacity-50 disabled:cursor-wait"
               >
                 {loading ? "Sending magic link…" : "Send magic link"}
               </button>
