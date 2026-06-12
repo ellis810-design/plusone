@@ -263,6 +263,10 @@ export default function ProfilePhysics({
         setJarFillRatio(Math.min(targetFillRatio, pourProgress * targetFillRatio));
       };
       Matter.Events.on(engine, "collisionStart", (evt) => {
+        // Absorption only counts once the pour has started — otherwise
+        // idle drifting sparks silently vanish into the jar before the
+        // user ever scrolls, and the pour looks sparse.
+        if (scrollState.pulling <= 0.12) return;
         for (const pair of evt.pairs) {
           const a = pair.bodyA;
           const b = pair.bodyB;
@@ -293,12 +297,18 @@ export default function ProfilePhysics({
 
       const handleResize = () => {
         setSize();
+        // Walls live in PAGE coords — reposition against the full page
+        // height, not the viewport. (Using viewport height here used to
+        // teleport the bottom wall mid-page, ejecting sparks below it.)
         const nw = window.innerWidth;
-        const nh = window.innerHeight;
-        Matter.Body.setPosition(walls[0], { x: nw / 2, y: -20 });
-        Matter.Body.setPosition(walls[1], { x: nw / 2, y: nh + 20 });
-        Matter.Body.setPosition(walls[2], { x: -20, y: nh / 2 });
-        Matter.Body.setPosition(walls[3], { x: nw + 20, y: nh / 2 });
+        const pageH = Math.max(
+          window.innerHeight,
+          document.documentElement.scrollHeight
+        );
+        Matter.Body.setPosition(walls[0], { x: nw / 2, y: -WALL_T / 2 });
+        Matter.Body.setPosition(walls[1], { x: nw / 2, y: pageH + WALL_T / 2 });
+        Matter.Body.setPosition(walls[2], { x: -WALL_T / 2, y: pageH / 2 });
+        Matter.Body.setPosition(walls[3], { x: nw + WALL_T / 2, y: pageH / 2 });
       };
       window.addEventListener("resize", handleResize);
 
@@ -362,19 +372,20 @@ export default function ProfilePhysics({
           zoneRect.y + zoneRect.h > scrollY - vh * 0.5 &&
           zoneRect.y < scrollY + vh * 1.5;
 
-        // Jar funnel — sparks within FUNNEL_R horizontally of the jar
-        // and above it get a sideways nudge toward the opening. Wider
-        // than v0 so edge sparks on mobile widths still get pulled in.
-        const FUNNEL_R = 180;
         const TERMINAL_V = 7;               // px/frame cap → ~420 px/s
         // Absorption rectangle covers the FULL jar interior (not just
         // the opening) so any spark that enters the jar's vertical band
         // is caught even if it slips past the opening at speed.
         const jx = jarSensor.position.x;
         const jy = jarSensor.position.y;
+        const jarActive = !!jarRef.current;
         const JAR_INNER_HALF_W = 50;        // half-width matching SparksJar visual
         const JAR_INNER_TOP = jy - 8;       // jar opening is slightly above sensor
         const JAR_INNER_BOTTOM = jy + 150;  // catches anything that falls in
+        // Homing target sits INSIDE the absorption rect (just below the
+        // opening) so converging sparks are guaranteed to be caught
+        // instead of hovering at an equilibrium above the mouth.
+        const HOME_Y = jy + 30;
         const sparksToAbsorb: TaggedBody[] = [];
 
         for (const body of engine.world.bodies) {
@@ -386,15 +397,32 @@ export default function ProfilePhysics({
             if (data.absorbedAt) continue;
 
             if (sparkDown > 0) {
-              Matter.Body.applyForce(body, body.position, { x: 0, y: sparkDown });
-            }
-            // Funnel
-            if (sparkDown > 0 && body.position.y < jy && jy - body.position.y < 600) {
-              const dx = jx - body.position.x;
-              const absDx = Math.abs(dx);
-              if (absDx < FUNNEL_R) {
-                const pull = (1 - absDx / FUNNEL_R) * 0.00055 * Math.sign(dx);
-                Matter.Body.applyForce(body, body.position, { x: pull, y: 0 });
+              if (jarActive) {
+                // Home EVERY spark toward the jar mouth. Sparks above
+                // ride gravity in with a sideways converge; sparks that
+                // fell past or sit beside the jar are drawn back up and
+                // in — so the whole field collectively ends up absorbed
+                // instead of only the lucky ones above the opening.
+                const ddx = jx - body.position.x;
+                const ddy = HOME_Y - body.position.y;
+                const dist = Math.hypot(ddx, ddy) || 1;
+                const k = sparkDown * 1.4;
+                Matter.Body.applyForce(body, body.position, {
+                  x: (ddx / dist) * k,
+                  // Mild global down-bias keeps the "falling" feel while
+                  // the homing component dominates near/below the jar.
+                  y: (ddy / dist) * k + sparkDown * 0.3,
+                });
+                // Damp near the mouth so sparks pour in rather than
+                // slingshotting around the opening.
+                if (dist < 120) {
+                  Matter.Body.setVelocity(body, {
+                    x: body.velocity.x * 0.92,
+                    y: body.velocity.y * 0.94,
+                  });
+                }
+              } else {
+                Matter.Body.applyForce(body, body.position, { x: 0, y: sparkDown });
               }
             }
 
@@ -415,8 +443,11 @@ export default function ProfilePhysics({
             }
 
             // Rectangle absorption — full jar interior catches anything.
+            // Only while the pour is active (sparkDown > 0); idle sparks
+            // drifting through the jar's band should NOT be eaten.
             const dxAbs = Math.abs(body.position.x - jx);
             if (
+              sparkDown > 0 &&
               dxAbs < JAR_INNER_HALF_W &&
               body.position.y > JAR_INNER_TOP &&
               body.position.y < JAR_INNER_BOTTOM
@@ -532,17 +563,6 @@ export default function ProfilePhysics({
             Matter.World.remove(engine.world, body);
             removed += 1;
             continue;
-          }
-          // Sparks that fell past the jar AND have come to rest are
-          // "missed" — cull them so the fill ratio can trend to 100%.
-          if (
-            sparkDown > 0 &&
-            body.position.y > jy + 180 &&
-            Math.abs(body.velocity.y) < 0.6 &&
-            Math.abs(body.velocity.x) < 0.6
-          ) {
-            Matter.World.remove(engine.world, body);
-            removed += 1;
           }
         }
         // If escapees just got purged, re-compute fill so the jar
